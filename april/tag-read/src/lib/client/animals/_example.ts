@@ -1,7 +1,7 @@
 // @ts-nocheck 
 
 import { AnimalIdentifier, AnimalPosition, AnimalSpecies } from "../enums.ts";
-import { AnimalBaseClass } from "./base";
+import { AnimalBaseClass } from "./base.js";
 
 export class Example<P extends AnimalPosition.Left | AnimalPosition.Right> extends AnimalBaseClass<P, AnimalIdentifier.Example> {
     identifier = AnimalIdentifier.Example as AnimalIdentifier.Example;

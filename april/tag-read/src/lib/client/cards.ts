@@ -21,6 +21,22 @@ import { BechsteinsBat } from "./animals/bechsteins-bat";
 import { Squeaker } from "./animals/squeaker";
 import { CardType, SplitCardDirection, AnimalPosition, TreeSpecies } from "./enums";
 
+export function resolveTag(tagId: number) {
+    const isSecondHalf = tagId >= 10000;
+    const cardId = isSecondHalf ? tagId - 10000 : tagId;
+    const card = cards[cardId];
+    if (!card) throw new Error(`Card with ID ${cardId} not found`);
+    if (card.type === CardType.Animal) {
+        if (isSecondHalf) {
+            return (card as SplitCardBaseData<any>).second;
+        } else {
+            return (card as SplitCardBaseData<any>).first;
+        }
+    } else {
+        return card as TreeInstanceData;
+    }
+}
+
 export const cards: { [key: number]: TreeBaseData | SplitCardBaseData<any> } = {
     // TREES BASE GAME
     1: new TreeClass.Linden(1),

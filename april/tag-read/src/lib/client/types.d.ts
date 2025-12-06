@@ -19,7 +19,7 @@ interface SplitCardBaseData<D extends SplitCardDirection> extends PlayingCard<Ca
     second: AnimalBaseData<D extends SplitCardDirection.Horizontal ? AnimalPosition.Right : AnimalPosition.Below, AnimalIdentifier>;
 }
 
-interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> {
+interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> extends PlayingCard<CardType.Animal> {
     identifier: I;
     species: Set<AnimalSpecies>;
     position: P;

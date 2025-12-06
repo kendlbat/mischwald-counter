@@ -8,8 +8,8 @@ function range(start: number, stop: number, step: number = 1) {
     return Array.from({ length: Math.ceil((stop - start) / step) }, (_, i) => i * step + start)
 }
 
-import { cards } from "../tag-read/cards.ts"
-import { CardType, SplitCardDirection } from '../tag-read/enums.ts';
+import { cards } from "../tag-read/astro/src/lib/client/cards.ts"
+import { CardType, SplitCardDirection } from '../tag-read/astro/src/lib/client/enums.ts';
 
 const family = new AprilTagFamily(tagConfig52h13);
 

@@ -1,15 +1,15 @@
 {
-  "name": "tag-read",
-  "private": true,
-  "devDependencies": {
-    "@types/bun": "latest",
-    "nodemon": "^3.1.11"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
+  "name": "astro",
+  "type": "module",
+  "version": "0.0.1",
   "scripts": {
-    "build": "bun tsc --build",
-    "dev": "bun nodemon --watch 'src/**/*.ts' --exec \"bun run bun tsc --build --watch\""
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.16.4",
+    "vite-plugin-wasm": "^3.5.0"
   }
 }
