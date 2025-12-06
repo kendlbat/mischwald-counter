@@ -1,0 +1,15 @@
+{
+  "name": "tag-read",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "nodemon": "^3.1.11"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "build": "bun tsc --build",
+    "dev": "bun nodemon --watch 'src/**/*.ts' --exec \"bun run bun tsc --build --watch\""
+  }
+}

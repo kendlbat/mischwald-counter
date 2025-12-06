@@ -1,0 +1,32 @@
+interface HasId {
+    id: number;
+}
+
+interface TreeBaseData extends PlayingCard<CardType.Tree> {
+    species: TreeSpecies;
+    scoringFunction: (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
+}
+
+interface TreeInstanceData extends TreeBaseData, HasId { }
+
+interface PlayingCard<T extends CardType> {
+    type: T;
+}
+
+interface SplitCardBaseData<D extends SplitCardDirection> extends PlayingCard<CardType.Animal> {
+    direction: D;
+    first: AnimalBaseData<D extends SplitCardDirection.Horizontal ? AnimalPosition.Left : AnimalPosition.Above, AnimalIdentifier>;
+    second: AnimalBaseData<D extends SplitCardDirection.Horizontal ? AnimalPosition.Right : AnimalPosition.Below, AnimalIdentifier>;
+}
+
+interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> {
+    identifier: I;
+    species: Set<AnimalSpecies>;
+    position: P;
+    scoringFunction: (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
+}
+
+interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I>, HasId {
+    treeSpecies: TreeSpecies;
+    treeId: number;
+}

@@ -12,6 +12,7 @@
         "@types/blob-stream": "^0.1.33",
         "@types/bun": "latest",
         "@types/pdfkit": "^0.17.4",
+        "@types/svg-to-pdfkit": "^0.1.3",
       },
       "peerDependencies": {
         "typescript": "^5",
@@ -28,6 +29,8 @@
     "@types/node": ["@types/node@24.10.1", "", { "dependencies": { "undici-types": "~7.16.0" } }, "sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ=="],
 
     "@types/pdfkit": ["@types/pdfkit@0.17.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-odAmVuuguRxKh1X4pbMrJMp8ecwNqHRw6lweupvzK+wuyNmi6wzlUlGVZ9EqMvp3Bs2+L9Ty0sRlrvKL+gsQZg=="],
+
+    "@types/svg-to-pdfkit": ["@types/svg-to-pdfkit@0.1.3", "", { "dependencies": { "@types/pdfkit": "*" } }, "sha512-cvCWOllCV7v6K4jWhzaAkWXhMbTlDHFTBorKx0E233xVflRb8wbVFvSyEezSJfIiP+9dWd5YTuiPR2k/dlyNYg=="],
 
     "apriltag": ["apriltag@2.0.3", "", {}, "sha512-kU+wDwW3MUjxnNUZvd35VB8YOtbH5yVyqQHZxZfOTbHJsHD2qkrnkn263Ar4Kyx88+JO0r12xrMI5DxPwLnlbA=="],
 
