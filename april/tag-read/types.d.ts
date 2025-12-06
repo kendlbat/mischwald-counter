@@ -26,10 +26,12 @@ export enum AnimalSpecies {
 
 export enum AnimalIdentifier {
     BarbastelleBat = "barbastelle-bat",
+    BechsteinsBat = "bechsteins-bat",
     BeechMarten = "beech-marten",
     BrownBear = "brown-bear",
     BrownLongEaredBat = "brown-long-eared-bat",
     EuropeanBadger = "european-badger",
+    EuropeanFatDormouse = "european-fat-dormouse",
     EuropeanHare = "european-hare",
     FallowDeer = "fallow-deer",
     Gnat = "gnat",
@@ -42,6 +44,7 @@ export enum AnimalIdentifier {
     RoeDeer = "roe-deer",
     VioletCarpenterBee = "violet-carpenter-bee",
     WildBoar = "wild-boar",
+    Wolf = "wolf",
 }
 
 export enum TreeSpecies {

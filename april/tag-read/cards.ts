@@ -16,6 +16,10 @@ import { Lynx } from "./animals/lynx";
 import { Gnat } from "./animals/gnat";
 import { VioletCarpenterBee } from "./animals/violet-carpenter-bee";
 import { FallowDeer } from "./animals/fallow-deer";
+import { EuropeanFatDormouse } from "./animals/european-fat-dormouse";
+import { Wolf } from "./animals/wolf";
+import { BechsteinsBat } from "./animals/bechsteins-bat";
+import { Squeaker } from "./animals/squeaker";
 
 const cards: { [key: number]: TreeBaseData | SplitCardBaseData<any> } = {
     // TREES BASE GAME
@@ -218,8 +222,84 @@ const cards: { [key: number]: TreeBaseData | SplitCardBaseData<any> } = {
         direction: SplitCardDirection.Vertical,
         first: new FallowDeer(88, AnimalPosition.Left, TreeSpecies.Linden),
         second: new WildBoar(1088, AnimalPosition.Right, TreeSpecies.DouglasFir)
-    }
+    },
 
+    89: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new FallowDeer(89, AnimalPosition.Left, TreeSpecies.Linden),
+        second: new RoeDeer(1089, AnimalPosition.Right, TreeSpecies.Birch)
+    },
+
+    90: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new RedDeer(89, AnimalPosition.Left, TreeSpecies.Fir),
+        second: new FallowDeer(1089, AnimalPosition.Right, TreeSpecies.Acorn)
+    },
+
+    91: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new VioletCarpenterBee(91, AnimalPosition.Left, TreeSpecies.DouglasFir),
+        second: new Lynx(1091, AnimalPosition.Right, TreeSpecies.Beech)
+    },
+
+    92: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanFatDormouse(92, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new BarbastelleBat(1092, AnimalPosition.Right, TreeSpecies.Oak)
+    },
+
+    93: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new GreaterHorseshoeBat(93, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new EuropeanFatDormouse(1093, AnimalPosition.Right, TreeSpecies.DouglasFir)
+    },
+
+    94: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new RedFox(94, AnimalPosition.Left, TreeSpecies.Linden),
+        second: new Wolf(1094, AnimalPosition.Right, TreeSpecies.Fir)
+    },
+
+    95: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanFatDormouse(95, AnimalPosition.Left, TreeSpecies.Fir),
+        second: new BrownLongEaredBat(1095, AnimalPosition.Right, TreeSpecies.Beech)
+    },
+
+    96: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new BechsteinsBat(96, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new EuropeanFatDormouse(1096, AnimalPosition.Right, TreeSpecies.Oak)
+    },
+
+    97: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Gnat(97, AnimalPosition.Left, TreeSpecies.Birch),
+        second: new VioletCarpenterBee(1097, AnimalPosition.Right, TreeSpecies.DouglasFir)
+    },
+
+    98: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Wolf(98, AnimalPosition.Left, TreeSpecies.DouglasFir),
+        second: new Gnat(1098, AnimalPosition.Right, TreeSpecies.Chestnut)
+    },
+
+    99: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new RoeDeer(99, AnimalPosition.Left, TreeSpecies.Linden),
+        second: new Squeaker(1099, AnimalPosition.Right, TreeSpecies.Acorn)
+    },
 
 
 
