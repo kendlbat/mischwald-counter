@@ -19,18 +19,18 @@ import { EuropeanFatDormouse } from "./animals/european-fat-dormouse";
 import { Wolf } from "./animals/wolf";
 import { BechsteinsBat } from "./animals/bechsteins-bat";
 import { Squeaker } from "./animals/squeaker";
-import { CardType, SplitCardDirection, AnimalPosition, TreeSpecies } from "./enums";
+import { CardType, SplitCardDirection, AnimalPosition, TreeSpecies, AnimalIdentifier } from "./enums";
 
-export function resolveTag(tagId: number) {
+export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId {
     const isSecondHalf = tagId >= 10000;
     const cardId = isSecondHalf ? tagId - 10000 : tagId;
-    const card = cards[cardId];
+    const card = { ...cards[cardId], id: cardId };
     if (!card) throw new Error(`Card with ID ${cardId} not found`);
     if (card.type === CardType.Animal) {
         if (isSecondHalf) {
-            return (card as SplitCardBaseData<any>).second;
+            return { ...(card as SplitCardBaseData<any>).second, id: cardId } as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
         } else {
-            return (card as SplitCardBaseData<any>).first;
+            return { ...(card as SplitCardBaseData<any>).first, id: cardId } as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
         }
     } else {
         return card as TreeInstanceData;

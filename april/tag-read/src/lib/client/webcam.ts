@@ -1,6 +1,13 @@
 import { detect, initializeApriltag } from "./apriltag";
 import { resolveTag } from "./cards";
 import { AnimalIdentifier, AnimalPosition, CardType } from "./enums";
+import { drawWood } from "./ui";
+
+type CardFacingData = { center: { x: number; y: number }, facingAngle: number };
+
+let currentWood: {
+    [tagId: number]: (AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient: number }) | TreeInstanceData;
+} = {};
 
 export function startWebcam() {
     navigator.mediaDevices.getUserMedia({ video: true })
@@ -27,6 +34,13 @@ export function startWebcam() {
                         // Draw detections on canvas
                         context!!.strokeStyle = 'red';
                         context!!.lineWidth = 2;
+
+                        let thisFrameTrees: {
+                            [tagId: number]: TreeInstanceData & CardFacingData
+                        } = {};
+                        let thisFrameWood: {
+                            [tagId: number]: AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData & HasId;
+                        } = {};
                         detections.forEach((detection) => {
                             context!!.beginPath();
                             context!!.moveTo(detection.corners[0].x, detection.corners[0].y);
@@ -48,23 +62,68 @@ export function startWebcam() {
                             context!!.stroke();
 
                             const card = resolveTag(detection.id);
+
+                            let center = { x: centerX, y: centerY };
+                            let facingAngle = Math.atan2(midY - centerY, midX - centerX);
+
+
                             if (card.type === CardType.Tree) {
-                                const tree = card as TreeInstanceData
-                                console.log("Detected tree: ", tree.species);
+                                const tree = card as TreeInstanceData;
+                                thisFrameTrees[detection.id] = { ...tree, center, facingAngle };
                             } else {
-                                const animalCard = card as AnimalInstanceData<AnimalPosition, AnimalIdentifier>;
-                                console.log("Detected animal: ", animalCard.identifier, " at position ", animalCard.position);
+                                const animalCard = card as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
+                                thisFrameWood[detection.id] = { ...animalCard, center, facingAngle };
+                            }
+                            drawWood(currentWood);
+                        });
+
+                        // Check which cards are facing which trees
+                        // This does some basic proximity checking but also uses the direction the animal is facing (based on the arrow we drew earlier)
+
+                        Object.values(thisFrameWood).forEach(animal => {
+                            let bestMatch: { tree: TreeInstanceData & CardFacingData, coefficient: number } | null = null;
+                            for (const tree of Object.values(thisFrameTrees)) {
+                                const dx = tree.center.x - animal.center.x;
+                                const dy = tree.center.y - animal.center.y;
+                                const distance = Math.sqrt(dx * dx + dy * dy);
+                                const angleToTree = Math.atan2(dy, dx);
+                                const angleDiff = Math.abs(((animal.facingAngle - angleToTree + Math.PI) % (2 * Math.PI)) - Math.PI); // Smallest angle difference
+
+                                // If the animal is not generally facing the tree, skip
+                                if (angleDiff > Math.PI / 2) {
+                                    return;
+                                }
+
+                                // Simple coefficient: closer distance and smaller angle difference is better
+                                const coefficient = (1 / (distance + 1)) * (Math.max(0, Math.PI - angleDiff) / Math.PI);
+                                if (!bestMatch || coefficient > bestMatch.coefficient) {
+                                    bestMatch = { tree, coefficient };
+                                }
+                            }
+
+                            if (bestMatch != null) {
+                                // Add it if the match is better that previous
+                                if (!(animal.id in currentWood) || bestMatch.coefficient > (currentWood[animal.id] as any).treeMatchCoefficient) {
+                                    currentWood[animal.id] = { ...animal, treeMatchCoefficient: bestMatch.coefficient, treeId: bestMatch.tree.id, treeSpecies: bestMatch.tree.species };
+                                }
+
+                            } else {
+                                // No tree match
                             }
 
                         });
 
+
                     }
-                    requestAnimationFrame(processFrame);
+                    setTimeout(() => {
+                        requestAnimationFrame(processFrame);
+                    }, 1000);
                 }
                 processFrame();
-            });
-        })
-        .catch((err) => {
+
+            })
+
+        }).catch((err) => {
             console.error("Error accessing webcam: ", err);
         });
-}
+}   
