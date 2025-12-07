@@ -1,0 +1,3 @@
+[submodule "apriltag-js-standalone"]
+    path = april/tag-read/src/lib/client/apriltag-js-standalone
+    url = https://github.com/rossng/apriltag-js-standalone.git
