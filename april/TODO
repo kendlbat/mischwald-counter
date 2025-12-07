@@ -1,2 +1,7 @@
--   [ ] Meiste Linden kalkulation (ist nicht in scoring)
--   [ ] Tag orientation fixen
+-   [ ] Linden scoring
+-   [ ] Holzbiene (Violet Carpenter Bee) scoring
+-   [ ] Add horizontally split animals to cards.ts
+-   [ ] Better ui
+-   [ ] Save/Load game state
+-   [ ] Single capture support
+-   [ ] Add link to out.pdf
