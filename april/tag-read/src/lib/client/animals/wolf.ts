@@ -5,7 +5,7 @@ export class Wolf<P extends AnimalPosition.Left | AnimalPosition.Right> extends 
     identifier = AnimalIdentifier.Wolf as AnimalIdentifier.Wolf;
     species = new Set([AnimalSpecies.Mammal]);
 
-    scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number {
+    scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
         return 5 * animals.filter(animal => animal.species.has(AnimalSpecies.Deer)).length;
     }
 }

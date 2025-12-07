@@ -6,7 +6,7 @@ export class BechsteinsBat<P extends AnimalPosition.Left | AnimalPosition.Right>
     identifier = AnimalIdentifier.BechsteinsBat as AnimalIdentifier.BechsteinsBat;
     species = new Set([AnimalSpecies.Bat]);
 
-    scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number {
+    scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
         return new Set(animals.filter(animal => animal.species.has(AnimalSpecies.Bat)).map(animal => animal.identifier)).size >= 3 ? 5 : 0;
     }
 }

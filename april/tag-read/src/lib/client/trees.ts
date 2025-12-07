@@ -13,42 +13,42 @@ abstract class TreeBaseClass implements TreeBaseData, TreeInstanceData {
 
 export class Acorn extends TreeBaseClass {
     species = TreeSpecies.Acorn;
-    scoringFunction(trees: TreeInstanceData[]) {
+    scoringFunction = (trees: TreeInstanceData[]) => {
         return trees.length;
     }
 }
 
 export class Birch extends TreeBaseClass {
     species = TreeSpecies.Birch;
-    scoringFunction() {
+    scoringFunction = () => {
         return 1;
     }
 }
 
 export class Beech extends TreeBaseClass {
     species = TreeSpecies.Beech;
-    scoringFunction(trees: TreeInstanceData[]) {
+    scoringFunction = (trees: TreeInstanceData[]) => {
         return (trees.filter(tree => tree.species === TreeSpecies.Beech).length) >= 4 ? 5 : 0;
     }
 }
 
 export class DouglasFir extends TreeBaseClass {
     species = TreeSpecies.DouglasFir;
-    scoringFunction() {
+    scoringFunction = () => {
         return 5;
     }
 }
 
 export class Oak extends TreeBaseClass {
     species = TreeSpecies.Oak;
-    scoringFunction(trees: TreeInstanceData[]) {
+    scoringFunction = (trees: TreeInstanceData[]) => {
         return new Set(trees.map(tree => tree.species)).size >= 8 ? 10 : 0;
     }
 }
 
 export class Chestnut extends TreeBaseClass {
     species = TreeSpecies.Chestnut;
-    scoringFunction(trees: TreeInstanceData[], _: any, id: number) {
+    scoringFunction = (trees: TreeInstanceData[], _: any, id: number) => {
         const firstChestnut = trees.find(tree => tree.species === TreeSpecies.Chestnut);
         // Only return score if this is the first chestnut in the list
         if (firstChestnut && firstChestnut.id !== id) {
@@ -61,14 +61,14 @@ export class Chestnut extends TreeBaseClass {
 
 export class Linden extends TreeBaseClass {
     species = TreeSpecies.Linden;
-    scoringFunction(trees: TreeInstanceData[]) {
+    scoringFunction = (trees: TreeInstanceData[]) => {
         return 1;
     }
 }
 
 export class Fir extends TreeBaseClass {
     species = TreeSpecies.Fir;
-    scoringFunction(trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) {
+    scoringFunction = (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => {
         return animals.filter(animal => animal.id === id).length * 2;
     }
 }

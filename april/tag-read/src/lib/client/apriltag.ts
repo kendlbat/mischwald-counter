@@ -1,4 +1,6 @@
 import createDetector from "./apriltag-js-standalone/html/apriltag_wasm";
+import { cards } from "./cards";
+import { CardType } from "./enums";
 
 let detector: Awaited<ReturnType<typeof createDetector>> | null = null;
 
@@ -62,7 +64,19 @@ async function initializeApriltag() {
         'string',
     ]);
 
-    console.log(setFamilyFn("tagStandard52h13"));
+    if (setFamilyFn("tagStandard52h13") !== 0) {
+        throw new Error("Failed to set AprilTag family to tagStandard52h13");
+    }
+
+    Object.values(cards).forEach((card) => {
+        if (card.type === CardType.Tree) {
+            detector!!._atagjs_set_tag_size((card as TreeInstanceData).id, 0.009);
+        } else {
+            const splitCard = card as SplitCardBaseData<any>;
+            detector!!._atagjs_set_tag_size(splitCard.first.id, 0.009);
+            detector!!._atagjs_set_tag_size(splitCard.second.id + 10000, 0.009);
+        }
+    })
 
     return detector;
 }

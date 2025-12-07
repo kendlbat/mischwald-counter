@@ -5,7 +5,7 @@ export class Squeaker<P extends AnimalPosition.Left | AnimalPosition.Right> exte
     identifier = AnimalIdentifier.Squeaker as AnimalIdentifier.Squeaker;
     species = new Set([AnimalSpecies.Hooved]);
 
-    scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number {
+    scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
         return 1;
     }
 }

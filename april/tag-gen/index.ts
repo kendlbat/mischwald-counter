@@ -8,8 +8,8 @@ function range(start: number, stop: number, step: number = 1) {
     return Array.from({ length: Math.ceil((stop - start) / step) }, (_, i) => i * step + start)
 }
 
-import { cards } from "../tag-read/astro/src/lib/client/cards.ts"
-import { CardType, SplitCardDirection } from '../tag-read/astro/src/lib/client/enums.ts';
+import { cards } from "../tag-read/src/lib/client/cards.ts";
+import { CardType, SplitCardDirection } from '../tag-read/src/lib/client/enums.ts';
 
 const family = new AprilTagFamily(tagConfig52h13);
 
@@ -85,25 +85,25 @@ async function main() {
                     {
                         id: parseInt(key),
                         rotation: 0,
-                        label: "^ " + key
+                        label: key + "T"
                     },
                     {
                         id: parseInt(key.padStart(5, "10000")),
                         rotation: 180,
-                        label: "_ " + key
+                        label: key + "B"
                     }
                 ];
             } else {
                 return [
                     {
                         id: parseInt(key),
-                        rotation: 270,
-                        label: key + " ]"
+                        rotation: 90,
+                        label: key + "L"
                     },
                     {
                         id: parseInt(key.padStart(5, "10000")),
-                        rotation: 90,
-                        label: "[ " + key
+                        rotation: 270,
+                        label: key + "R"
                     }
                 ];
             }
@@ -115,7 +115,7 @@ async function main() {
         doc.pipe(blobStream()).on('finish', function () {
             const blob = this.toBlob('application/pdf');
             file.write(blob);
-            console.log("PDF saved as apriltags_52h13.pdf");
+            console.log("PDF saved as out.pdf");
             resolve();
         }).on('error', function (err: any) {
             reject(err);

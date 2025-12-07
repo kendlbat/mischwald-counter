@@ -19,14 +19,14 @@ interface SplitCardBaseData<D extends SplitCardDirection> extends PlayingCard<Ca
     second: AnimalBaseData<D extends SplitCardDirection.Horizontal ? AnimalPosition.Right : AnimalPosition.Below, AnimalIdentifier>;
 }
 
-interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> extends PlayingCard<CardType.Animal> {
+interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> extends PlayingCard<CardType.Animal>, HasId {
     identifier: I;
     species: Set<AnimalSpecies>;
     position: P;
+    treeSpecies: TreeSpecies;
     scoringFunction: (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
 }
 
-interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I>, HasId {
-    treeSpecies: TreeSpecies;
+interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I> {
     treeId: number;
 }

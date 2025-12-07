@@ -5,7 +5,7 @@ export class BrownBear<P extends AnimalPosition.Left | AnimalPosition.Right> ext
     identifier = AnimalIdentifier.BrownBear as AnimalIdentifier.BrownBear;
     species = new Set([AnimalSpecies.Mammal]);
 
-    scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number {
+    scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
         return 0;
     }
 }

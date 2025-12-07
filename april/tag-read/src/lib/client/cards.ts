@@ -24,20 +24,21 @@ import { CardType, SplitCardDirection, AnimalPosition, TreeSpecies, AnimalIdenti
 export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId {
     const isSecondHalf = tagId >= 10000;
     const cardId = isSecondHalf ? tagId - 10000 : tagId;
-    const card = { ...cards[cardId], id: cardId };
+    const card = cards[cardId];
     if (!card) throw new Error(`Card with ID ${cardId} not found`);
     if (card.type === CardType.Animal) {
         if (isSecondHalf) {
-            return { ...(card as SplitCardBaseData<any>).second, id: cardId } as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
+            return (card as SplitCardBaseData<any>).second as AnimalBaseData<AnimalPosition, AnimalIdentifier>;
         } else {
-            return { ...(card as SplitCardBaseData<any>).first, id: cardId } as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
+            return (card as SplitCardBaseData<any>).first as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
         }
     } else {
+        console.log(card);
         return card as TreeInstanceData;
     }
 }
 
-export const cards: { [key: number]: TreeBaseData | SplitCardBaseData<any> } = {
+export const cards: { [key: number]: TreeInstanceData | SplitCardBaseData<any> } = {
     // TREES BASE GAME
     1: new TreeClass.Linden(1),
     2: new TreeClass.Linden(2),

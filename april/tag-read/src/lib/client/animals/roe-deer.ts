@@ -6,7 +6,7 @@ export class RoeDeer<P extends AnimalPosition.Left | AnimalPosition.Right> exten
     identifier = AnimalIdentifier.RoeDeer as AnimalIdentifier.RoeDeer;
     species = new Set([AnimalSpecies.Hooved, AnimalSpecies.Deer]);
 
-    scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number {
+    scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
         return trees.filter(tree => tree.species === this.treeSpecies).length + animals.filter(animal => animal.treeSpecies === this.treeSpecies).length;
     }
 }
