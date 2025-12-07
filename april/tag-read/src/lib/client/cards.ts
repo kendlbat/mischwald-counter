@@ -318,9 +318,107 @@ export const cards: { [key: number]: TreeInstanceData | SplitCardBaseData<any> }
         second: new Squeaker(10099, AnimalPosition.Right, TreeSpecies.Acorn)
     },
 
+    100: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new BechsteinsBat(100, AnimalPosition.Left, TreeSpecies.Oak),
+        second: new Wolf(10100, AnimalPosition.Right, TreeSpecies.Fir)
+    },
+
+    101: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new RoeDeer(101, AnimalPosition.Left, TreeSpecies.Fir),
+        second: new Lynx(10101, AnimalPosition.Right, TreeSpecies.Linden)
+    },
+
+    102: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new BeechMarten(102, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new BechsteinsBat(10102, AnimalPosition.Right, TreeSpecies.Birch)
+    },
+
+    103: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanHare(103, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new RedDeer(10103, AnimalPosition.Right, TreeSpecies.Chestnut)
+    },
+
+    104: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Wolf(104, AnimalPosition.Left, TreeSpecies.Acorn),
+        second: new GreaterHorseshoeBat(10104, AnimalPosition.Right, TreeSpecies.Linden)
+    },
+
+    105: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Squeaker(105, AnimalPosition.Left, TreeSpecies.Chestnut),
+        second: new RedDeer(10105, AnimalPosition.Right, TreeSpecies.Oak)
+    },
+
+    106: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new RedFox(106, AnimalPosition.Left, TreeSpecies.Beech),
+        second: new Squeaker(10106, AnimalPosition.Right, TreeSpecies.Oak)
+    },
+
+    107: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Lynx(107, AnimalPosition.Left, TreeSpecies.DouglasFir),
+        second: new Raccoon(10107, AnimalPosition.Right, TreeSpecies.Birch)
+    },
+
+    108: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Squeaker(108, AnimalPosition.Left, TreeSpecies.Oak),
+        second: new Lynx(10108, AnimalPosition.Right, TreeSpecies.Fir)
+    },
+
+    109: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanHare(109, AnimalPosition.Left, TreeSpecies.Birch),
+        second: new BeechMarten(10109, AnimalPosition.Right, TreeSpecies.Chestnut)
+    },
+
+    110: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new Lynx(110, AnimalPosition.Left, TreeSpecies.Chestnut),
+        second: new RedFox(10110, AnimalPosition.Right, TreeSpecies.DouglasFir)
+    },
+
+    111: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanHare(111, AnimalPosition.Left, TreeSpecies.Birch),
+        second: new RedDeer(10111, AnimalPosition.Right, TreeSpecies.Chestnut)
+    },
+
+    112: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new VioletCarpenterBee(112, AnimalPosition.Left, TreeSpecies.Fir),
+        second: new EuropeanHare(10112, AnimalPosition.Right, TreeSpecies.Acorn)
+    },
+
+    113: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Vertical,
+        first: new EuropeanBadger(113, AnimalPosition.Left, TreeSpecies.Chestnut),
+        second: new FallowDeer(10113, AnimalPosition.Right, TreeSpecies.Birch)
+    },
 
 
-    // TODO: Add all animals
+
+    // TODO: Add horizontal split animals
 
 
 }
