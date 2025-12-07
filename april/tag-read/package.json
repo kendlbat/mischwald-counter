@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "cd ../tag-gen && bun i && bun run index.ts && cp out.pdf ../tag-read/public && cd ../tag-read && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
