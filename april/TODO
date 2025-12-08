@@ -1,6 +1,8 @@
+# TODO
+
 -   [ ] Linden scoring
+-   [ ] Buntspecht (Great Spotted Woodpecker) scoring (Same functionality as Linde)
 -   [ ] Holzbiene (Violet Carpenter Bee) scoring
--   [ ] Add horizontally split animals to cards.ts
 -   [ ] Better ui
 -   [ ] Save/Load game state
 -   [ ] Single capture support

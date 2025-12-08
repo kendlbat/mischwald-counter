@@ -20,6 +20,35 @@ import { Wolf } from "./animals/wolf";
 import { BechsteinsBat } from "./animals/bechsteins-bat";
 import { Squeaker } from "./animals/squeaker";
 import { CardType, SplitCardDirection, AnimalPosition, TreeSpecies, AnimalIdentifier } from "./enums";
+import { Goshawk } from "./animals/goshawk";
+import { Moss } from "./animals/moss";
+import { GreatSpottedWoodpecker } from "./animals/great-spotted-woodpecker";
+import { WoodAnt } from "./animals/wood-ant";
+import { Chaffinch } from "./animals/chaffinch";
+import { TawnyOwl } from "./animals/tawny-owl";
+import { StagBeetle } from "./animals/stag-beetle";
+import { SilverWashedFritillary } from "./animals/silver-washed-fritillary";
+import { FireSalamander } from "./animals/fire-salamander";
+import { PurpleEmperor } from "./animals/purple-emperor";
+import { PondTurtle } from "./animals/pond-turtle";
+import { CamberwellBeauty } from "./animals/camberwell-beauty";
+import { LargeTortoiseshell } from "./animals/large-tortoiseshell";
+import { Bullfinch } from "./animals/bullfinch";
+import { TreeFrog } from "./animals/tree-frog";
+import { CommonToad } from "./animals/common-toad";
+import { EurasianJay } from "./animals/eurasian-jay";
+import { TreeFerns } from "./animals/tree-ferns";
+import { WildStrawberries } from "./animals/wild-strawberries";
+import { Blackberries } from "./animals/blackberries";
+import { Fireflies } from "./animals/fireflies";
+import { Hedgehog } from "./animals/hedgehog";
+import { PeacockButterfly } from "./animals/peacock-butterfly";
+import { RedSquirrel } from "./animals/red-squirrel";
+import { Chanterelle } from "./animals/chanterelle";
+import { Mole } from "./animals/mole";
+import { FlyAgaric } from "./animals/fly-agaric";
+import { PennyBun } from "./animals/penny-bun";
+import { ParasolMushroom } from "./animals/parasol-mushroom";
 
 export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId {
     const isSecondHalf = tagId >= 10000;
@@ -107,7 +136,7 @@ export const cards: { [key: number]: TreeInstanceData | SplitCardBaseData<any> }
     65: new TreeClass.Chestnut(65),
     66: new TreeClass.Chestnut(66),
 
-    // ANIMALS BASE GAME
+    // ANIMALS BASE GAME - VERTICAL SPLIT
     70: {
         type: CardType.Animal,
         direction: SplitCardDirection.Vertical,
@@ -416,9 +445,341 @@ export const cards: { [key: number]: TreeInstanceData | SplitCardBaseData<any> }
         second: new FallowDeer(10113, AnimalPosition.Right, TreeSpecies.Birch)
     },
 
+    // ANIMALS BASE GAME - HORIZONTAL SPLIT
 
+    114: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Goshawk(114, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new Moss(10114, AnimalPosition.Below, TreeSpecies.Linden)
+    },
 
-    // TODO: Add horizontal split animals
+    115: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new GreatSpottedWoodpecker(115, AnimalPosition.Above, TreeSpecies.Linden),
+        second: new WoodAnt(10115, AnimalPosition.Below, TreeSpecies.Birch)
+    },
 
+    116: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Chaffinch(116, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new WoodAnt(10116, AnimalPosition.Below, TreeSpecies.Beech)
+    },
 
+    117: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new TawnyOwl(117, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new StagBeetle(10117, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    118: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new SilverWashedFritillary(118, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new FireSalamander(10118, AnimalPosition.Below, TreeSpecies.Chestnut)
+    },
+
+    119: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PurpleEmperor(119, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new PondTurtle(10119, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    120: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new CamberwellBeauty(120, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new PondTurtle(10120, AnimalPosition.Below, TreeSpecies.Birch)
+    },
+
+    121: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new LargeTortoiseshell(121, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new FireSalamander(10121, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    },
+
+    122: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Bullfinch(122, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new TreeFrog(10122, AnimalPosition.Below, TreeSpecies.Linden)
+    },
+
+    123: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Chaffinch(123, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new StagBeetle(10123, AnimalPosition.Below, TreeSpecies.Birch)
+    },
+
+    124: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Goshawk(124, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new WoodAnt(10124, AnimalPosition.Below, TreeSpecies.Beech)
+    },
+
+    125: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new GreatSpottedWoodpecker(125, AnimalPosition.Above, TreeSpecies.Linden),
+        second: new CommonToad(10125, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    126: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new EurasianJay(126, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new TreeFerns(10126, AnimalPosition.Below, TreeSpecies.Chestnut)
+    },
+
+    127: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new TawnyOwl(127, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new WildStrawberries(10127, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    128: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PurpleEmperor(128, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new Blackberries(10128, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    129: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PurpleEmperor(129, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new Moss(10129, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    },
+
+    130: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new CamberwellBeauty(130, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new Fireflies(10130, AnimalPosition.Below, TreeSpecies.Linden)
+    },
+
+    131: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new LargeTortoiseshell(131, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new Blackberries(10131, AnimalPosition.Below, TreeSpecies.Birch)
+    },
+
+    132: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Bullfinch(132, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new Hedgehog(10132, AnimalPosition.Below, TreeSpecies.Beech)
+    },
+
+    133: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PeacockButterfly(133, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new Hedgehog(10133, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    134: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new RedSquirrel(134, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new CommonToad(10134, AnimalPosition.Below, TreeSpecies.Chestnut)
+    },
+
+    135: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new RedSquirrel(135, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new Fireflies(10135, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    136: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Chaffinch(136, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new CommonToad(10136, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    137: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new EurasianJay(137, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new Fireflies(10137, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    },
+
+    138: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new SilverWashedFritillary(138, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new Moss(10138, AnimalPosition.Below, TreeSpecies.Linden)
+    },
+
+    139: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PeacockButterfly(139, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new Chanterelle(10139, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    140: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PeacockButterfly(140, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new Fireflies(10140, AnimalPosition.Below, TreeSpecies.Beech)
+    },
+
+    141: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new LargeTortoiseshell(141, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new Mole(10141, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    142: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Goshawk(142, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new Hedgehog(10142, AnimalPosition.Below, TreeSpecies.Chestnut)
+    },
+
+    143: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new GreatSpottedWoodpecker(143, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new WildStrawberries(10143, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    144: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new EurasianJay(144, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new FlyAgaric(10144, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    145: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new TawnyOwl(145, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new PennyBun(10145, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    },
+
+    146: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new RedSquirrel(146, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new FireSalamander(10146, AnimalPosition.Below, TreeSpecies.Linden)
+    },
+
+    147: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PurpleEmperor(147, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new TreeFrog(10147, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    148: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PeacockButterfly(148, AnimalPosition.Above, TreeSpecies.Linden),
+        second: new CommonToad(10148, AnimalPosition.Below, TreeSpecies.Beech)
+    },
+
+    149: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new CamberwellBeauty(149, AnimalPosition.Above, TreeSpecies.Birch),
+        second: new TreeFrog(10149, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    150: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Bullfinch(150, AnimalPosition.Above, TreeSpecies.DouglasFir),
+        second: new ParasolMushroom(10150, AnimalPosition.Below, TreeSpecies.Chestnut)
+    },
+
+    151: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Goshawk(151, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new CommonToad(10151, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    152: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new EurasianJay(152, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new TreeFerns(10152, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    153: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new TawnyOwl(153, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new CommonToad(10153, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    },
+
+    154: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Bullfinch(154, AnimalPosition.Above, TreeSpecies.Fir),
+        second: new TreeFerns(10154, AnimalPosition.Below, TreeSpecies.Linden)
+    },
+
+    155: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new RedSquirrel(155, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new WildStrawberries(10155, AnimalPosition.Below, TreeSpecies.Birch)
+    },
+
+    156: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new SilverWashedFritillary(156, AnimalPosition.Above, TreeSpecies.Oak),
+        second: new Blackberries(10156, AnimalPosition.Below, TreeSpecies.Beech)
+    },
+
+    157: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new PurpleEmperor(157, AnimalPosition.Above, TreeSpecies.Linden),
+        second: new FlyAgaric(10157, AnimalPosition.Below, TreeSpecies.Oak)
+    },
+
+    158: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new CamberwellBeauty(158, AnimalPosition.Above, TreeSpecies.Chestnut),
+        second: new Chanterelle(10158, AnimalPosition.Below, TreeSpecies.Birch)
+    },
+
+    159: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new LargeTortoiseshell(159, AnimalPosition.Above, TreeSpecies.Beech),
+        second: new Mole(10159, AnimalPosition.Below, TreeSpecies.Acorn)
+    },
+
+    160: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new Chaffinch(160, AnimalPosition.Above, TreeSpecies.Acorn),
+        second: new ParasolMushroom(10160, AnimalPosition.Below, TreeSpecies.Fir)
+    },
+
+    161: {
+        type: CardType.Animal,
+        direction: SplitCardDirection.Horizontal,
+        first: new GreatSpottedWoodpecker(161, AnimalPosition.Above, TreeSpecies.Linden),
+        second: new PennyBun(10161, AnimalPosition.Below, TreeSpecies.DouglasFir)
+    }
 }
