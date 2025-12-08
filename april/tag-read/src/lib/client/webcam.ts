@@ -1,7 +1,7 @@
 import { detect, initializeApriltag } from "./apriltag";
 import { resolveTag } from "./cards";
 import { AnimalIdentifier, AnimalPosition, CardType } from "./enums";
-import { drawWood } from "./ui";
+import { computeWood } from "./ui";
 
 type CardFacingData = { facing?: { center: { x: number; y: number }, facingAngle: number } };
 
@@ -21,7 +21,7 @@ export function startWebcam() {
 
             // Get ImageData from video frames and process with AprilTag detector
             const canvas = document.createElement('canvas');
-            document.body.appendChild(canvas);
+            document.getElementById("camera-container")!.appendChild(canvas);
             const context = canvas.getContext('2d');
 
             video.addEventListener('loadeddata', () => {
@@ -75,7 +75,7 @@ export function startWebcam() {
 
                                 // Skip if tree is not pointing upwards (within 30 degrees)
                                 const upAngle = -Math.PI / 2;
-                                console.log(`Tree ${tree.id} facing angle: ${facingAngle.toFixed(2)}`);
+                                // console.log(`Tree ${tree.id} facing angle: ${facingAngle.toFixed(2)}`);
                                 if (Math.abs(facingAngle - upAngle) > Math.PI / 6) {
                                     return;
                                 }
@@ -179,7 +179,7 @@ export function startWebcam() {
 
                         currentWood = { ...currentWood, ...(Object.fromEntries(Object.entries(thisFrameTrees).map(([id, tree]) => [id, { ...tree, facing: undefined }]))) };
                         console.log("Current wood: ", currentWood);
-                        drawWood(currentWood);
+                        computeWood(currentWood);
 
                     }
                     setTimeout(() => {
