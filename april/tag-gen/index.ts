@@ -18,9 +18,9 @@ function generateAprilSVG41h12(tagId: number, rotation: number = 0, size: number
     const rects = data.map((row, rowIdx) => row.map((bit, colIdx) => bit === "b" ? `<rect x="${colIdx}" y="${rowIdx}" width="1" height="1" fill="#000000"/>` : "").join("")).join("\n");
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-    <svg width="${size}mm" height="${size}mm" viewBox="0 0 10 10" preserveAspectRatio="none" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <g id="AprilTag${tagId}" transform="rotate(${rotation} 5 5)">
-    <rect x="0" y="0" width="10" height="10" fill="#ffffff"/>
+    <svg width="${size}mm" height="${size}mm" viewBox="0 0 9 9" preserveAspectRatio="none" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <g id="AprilTag${tagId}" transform="rotate(${rotation} 4.5 4.5)">
+    <rect x="0" y="0" width="9" height="9" fill="#ffffff"/>
     <g>
     ${rects}
     </g></g></svg>
@@ -113,6 +113,7 @@ async function main() {
     const file = Bun.file("out.pdf");
     await new Promise<void>((resolve, reject) => {
         doc.pipe(blobStream()).on('finish', function () {
+            // @ts-ignore
             const blob = this.toBlob('application/pdf');
             file.write(blob);
             console.log("PDF saved as out.pdf");
