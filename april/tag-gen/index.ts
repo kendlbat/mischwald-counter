@@ -27,7 +27,7 @@ function generateAprilSVG41h12(tagId: number, rotation: number = 0, size: number
     `;
 }
 
-function generateDocumentWithTags(tags: { id: number; rotation: number; label: string }[]) {
+function generateDocumentWithTags(tags: { id: number; rotation: number; label: string }[], linkQr: string) {
     const doc = new PDFDocument({ size: "A4" });
     const tagSize = 9; // mm
     const marginX = 12; // mm
@@ -40,7 +40,7 @@ function generateDocumentWithTags(tags: { id: number; rotation: number; label: s
 
     const pagesNeeded = Math.ceil(tags.length / (tagsPerRow * tagsPerColumn));
 
-    console.log(`Tags per row: ${tagsPerRow}, Tags per column: ${tagsPerColumn}, Pages needed: ${pagesNeeded}`);
+    console.log(`Tags per row: ${tagsPerRow}, Tags per column: ${tagsPerColumn}, Pages needed: ${pagesNeeded + 1}`);
 
     for (let page = 0; page < pagesNeeded; page++) {
         if (page > 0) {
@@ -70,11 +70,39 @@ function generateDocumentWithTags(tags: { id: number; rotation: number; label: s
         }
     }
 
+    doc.addPage();
+
+    // Fill one page with link qr codes
+    const linkQrSize = 32;
+    const linkQrTextSize = 6;
+    const linkQrMarginX = 22;
+    const linkQrMarginY = 22;
+
+    const linksPerRow = Math.floor((210 - (2 * linkQrMarginX)) / linkQrSize);
+    const linksPerColumn = Math.floor((297 - (2 * linkQrMarginY)) / (linkQrSize + linkQrTextSize));
+
+    for (let row = 0; row < linksPerColumn; row++) {
+        for (let col = 0; col < linksPerRow; col++) {
+            const x = linkQrMarginX + col * linkQrSize;
+            const y = linkQrMarginY + row * (linkQrSize + linkQrTextSize);
+
+            SVGtoPDF(doc, linkQr, x * 2.83465, y * 2.83465, { assumePt: false, width: linkQrSize * 2.83465, height: linkQrSize * 2.83465 });
+            doc.fontSize(8).fillColor('black').text("mischwald.kendlbat.dev", (x) * 2.83465, (y + linkQrSize) * 2.83465 + 1, {
+                width: linkQrSize * 2.83465,
+                align: 'center',
+                lineBreak: false,
+                continued: false,
+            });
+        }
+    }
+
     doc.end();
     return doc;
 }
 
 async function main() {
+    const linkQr = await Bun.file("./link.svg").text();
+
     const tagIds = Array.from({ length: 1000 }, (_, i) => i); // Tag IDs from 0 to 51
     const doc = generateDocumentWithTags(Object.entries(cards).flatMap(([key, card]) => {
         if (card.type === CardType.Tree) {
@@ -108,7 +136,7 @@ async function main() {
                 ];
             }
         }
-    }));
+    }), linkQr);
     // Save to file using bun fs
     const file = Bun.file("out.pdf");
     await new Promise<void>((resolve, reject) => {
