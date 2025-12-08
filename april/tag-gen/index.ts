@@ -1,5 +1,5 @@
 import { AprilTagFamily } from 'apriltag'
-import tagConfig52h13 from 'apriltag/families/standard52h13.json' assert { type: 'json' };
+import tagConfig41h12 from 'apriltag/families/standard41h12.json' assert { type: 'json' };
 import PDFDocument from "pdfkit";
 import SVGtoPDF from "svg-to-pdfkit";
 import blobStream from 'blob-stream';
@@ -11,9 +11,9 @@ function range(start: number, stop: number, step: number = 1) {
 import { cards } from "../tag-read/src/lib/client/cards.ts";
 import { CardType, SplitCardDirection } from '../tag-read/src/lib/client/enums.ts';
 
-const family = new AprilTagFamily(tagConfig52h13);
+const family = new AprilTagFamily(tagConfig41h12);
 
-function generateAprilSVG52h13(tagId: number, rotation: number = 0, size: number = 9): string {
+function generateAprilSVG41h12(tagId: number, rotation: number = 0, size: number = 9): string {
     const data = family.render(tagId);
     const rects = data.map((row, rowIdx) => row.map((bit, colIdx) => bit === "b" ? `<rect x="${colIdx}" y="${rowIdx}" width="1" height="1" fill="#000000"/>` : "").join("")).join("\n");
 
@@ -54,7 +54,7 @@ function generateDocumentWithTags(tags: { id: number; rotation: number; label: s
                     break;
                 }
                 const tag = tags[tagIndex]!!;
-                const svg = generateAprilSVG52h13(tag.id, tag.rotation, tagSize);
+                const svg = generateAprilSVG41h12(tag.id, tag.rotation, tagSize);
 
                 const x = marginX + col * (tagSize + gapX);
                 const y = marginY + row * (tagSize + gapY);
@@ -88,7 +88,7 @@ async function main() {
                         label: key + "T"
                     },
                     {
-                        id: parseInt(key.padStart(5, "10000")),
+                        id: parseInt(key.padStart(4, "1000")),
                         rotation: 180,
                         label: key + "B"
                     }
@@ -101,7 +101,7 @@ async function main() {
                         label: key + "L"
                     },
                     {
-                        id: parseInt(key.padStart(5, "10000")),
+                        id: parseInt(key.padStart(4, "1000")),
                         rotation: 270,
                         label: key + "R"
                     }

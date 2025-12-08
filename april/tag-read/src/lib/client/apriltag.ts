@@ -64,8 +64,8 @@ async function initializeApriltag() {
         'string',
     ]);
 
-    if (setFamilyFn("tagStandard52h13") !== 0) {
-        throw new Error("Failed to set AprilTag family to tagStandard52h13");
+    if (setFamilyFn("tagStandard41h12") !== 0) {
+        throw new Error("Failed to set AprilTag family to tagStandard41h12");
     }
 
     Object.values(cards).forEach((card) => {
@@ -74,7 +74,7 @@ async function initializeApriltag() {
         } else {
             const splitCard = card as SplitCardBaseData<any>;
             detector!!._atagjs_set_tag_size(splitCard.first.id, 0.009);
-            detector!!._atagjs_set_tag_size(splitCard.second.id + 10000, 0.009);
+            detector!!._atagjs_set_tag_size(splitCard.second.id + 1000, 0.009);
         }
     })
 
