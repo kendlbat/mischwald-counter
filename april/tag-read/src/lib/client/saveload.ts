@@ -9,6 +9,7 @@ type SignedGameState = RawGameState & {
     _appId: string,
     version: number,
     signature: string,
+    saveTime: string
 };
 
 const currentVersion = 1;
@@ -23,19 +24,30 @@ export async function serializeGame(state:
         ...state,
         _appId: _appId,
         version: currentVersion,
+        saveTime: new Date().toISOString(),
         signature: ""
     };
 
-    const jsonString = JSON.stringify(proto, Object.keys(proto).sort());
+
+    const ordered = Object.keys(proto).sort().reduce(
+        (obj: Record<string, any>, key) => {
+            // @ts-ignore
+            obj[key] = proto[key];
+            return obj;
+        },
+        {}
+    );
+
+    const jsonString = JSON.stringify(ordered, Object.keys(ordered).sort());
 
     const msgBuffer = new TextEncoder().encode(jsonString + secret);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-    proto.signature = hashHex;
+    ordered.signature = hashHex;
 
-    return JSON.stringify(proto, Object.keys(proto).sort());
+    return JSON.stringify(ordered);
 }
 
 async function checkGameValidity(proto: SignedGameState): Promise<SignedGameState | null> {
