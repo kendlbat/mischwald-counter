@@ -6,12 +6,14 @@ import { computeAndRenderWoods } from "./scoring";
 
 const MIN_WOODS = 2;
 const MAX_WOODS = 5;
+const MAX_CAVE_SCORE = 999;
 
 const woodSelect = document.querySelector<HTMLSelectElement>("#active-wood-select");
 const renameForm = document.querySelector<HTMLFormElement>("#rename-wood-form");
 const renameInput = document.querySelector<HTMLInputElement>("#rename-wood-input");
 const addWoodButton = document.querySelector<HTMLButtonElement>("#add-wood-button");
 const removeWoodButton = document.querySelector<HTMLButtonElement>("#remove-wood-button");
+const caveScoreContainer = document.querySelector<HTMLDivElement>("#cave-scores");
 
 initializeWoodManager();
 
@@ -45,6 +47,7 @@ window.addEventListener("beforeunload", (event) => {
 function initializeWoodManager() {
     ensureWoodBounds();
     refreshWoodControls();
+    renderCaveScores();
 
     woodSelect?.addEventListener("change", (event) => {
         const selected = (event.target as HTMLSelectElement).value;
@@ -184,7 +187,61 @@ function createWoodSlot(name: string) {
     }
 }
 
+function normalizeCaveScore(value: number) {
+    if (!Number.isFinite(value)) {
+        return 0;
+    }
+    const numeric = Math.round(value);
+    return Math.min(MAX_CAVE_SCORE, Math.max(0, numeric));
+};
+
+const sanitizeCaveInputValue = (raw: string) => {
+    return raw.replace(/\D/g, "").slice(0, 3);
+};
+
+function renderCaveScores() {
+    if (!caveScoreContainer) {
+        return;
+    }
+    caveScoreContainer.replaceChildren();
+    getWoodNames().forEach((name) => {
+        const gridCell = document.createElement("div");
+        gridCell.className = "cave-field";
+
+        const label = document.createElement("span");
+        label.textContent = name;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.pattern = "\\d{0,3}";
+        input.autocomplete = "off";
+        const currentScore = stores.gameState.caveScores[name] ?? 0;
+        const safeScore = normalizeCaveScore(currentScore);
+        if (safeScore !== currentScore) {
+            stores.gameState.caveScores[name] = safeScore;
+        }
+        input.value = safeScore.toString();
+        input.addEventListener("input", () => {
+            const sanitized = sanitizeCaveInputValue(input.value);
+            if (sanitized !== input.value) {
+                input.value = sanitized;
+            }
+        });
+        input.addEventListener("change", () => {
+            const value = normalizeCaveScore(Number(input.value));
+            input.value = value.toString();
+            stores.gameState.caveScores[name] = value;
+            void computeAndRenderWoods(stores.gameState);
+        });
+
+        gridCell.append(label, input);
+        caveScoreContainer.append(gridCell);
+    });
+};
+
 function postWoodUpdate() {
     refreshWoodControls();
+    renderCaveScores();
     void computeAndRenderWoods(stores.gameState);
 }
