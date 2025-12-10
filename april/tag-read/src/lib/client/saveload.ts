@@ -1,23 +1,12 @@
 import { cards, type resolveTag } from "./cards"
 import { CardType } from "./enums";
 
-type RawGameState = {
-    players: { [playerName: string]: { [tagId: number]: ReturnType<typeof resolveTag> } }
-};
-
-type SignedGameState = RawGameState & {
-    _appId: string,
-    version: number,
-    signature: string,
-    saveTime: string
-};
-
 const currentVersion = 1;
 const secret = "kendlbat";
 const _appId = "https://mischwald.kendlbat.dev/";
 
 export async function serializeGame(state:
-    RawGameState
+    GameState
 ): Promise<string> {
     // Sign the game using sha256 hash of JSON stringified state + "secret" (this is client side just to protect against basic tampering)
     const proto: SignedGameState = {
@@ -66,6 +55,14 @@ async function checkGameValidity(proto: SignedGameState): Promise<SignedGameStat
     if (hashHex !== signature) return null;
 
     if (!proto._appId || proto._appId !== _appId) return null;
+    if (typeof proto.caveScores !== 'object' || proto.caveScores === null) return null;
+    if (typeof proto.players !== 'object' || proto.players === null) return null;
+
+    const caveScorePlayers = new Set(Object.keys(proto.caveScores));
+    const gameStatePlayers = new Set(Object.keys(proto.players));
+    if (caveScorePlayers.size !== gameStatePlayers.size || ![...caveScorePlayers].every(player => gameStatePlayers.has(player))) {
+        return null;
+    }
 
     if (Object.values(proto.players).some(playerCards => {
         if (typeof playerCards !== 'object' || playerCards === null) return true;
@@ -95,13 +92,14 @@ async function checkGameValidity(proto: SignedGameState): Promise<SignedGameStat
     return proto as SignedGameState;
 }
 
-export async function deserializeGame(serialized: string): Promise<RawGameState> {
+export async function deserializeGame(serialized: string): Promise<GameState> {
     const proto = await checkGameValidity(JSON.parse(serialized));
     if (proto === null) {
         throw new Error("Invalid game state");
     }
 
     return {
+        caveScores: proto.caveScores,
         players: Object.fromEntries(
             Object.entries(proto.players).map(([playerName, playerCards]) => [
                 playerName,
@@ -135,4 +133,43 @@ export async function deserializeGame(serialized: string): Promise<RawGameState>
             ])
         )
     };
+}
+
+export async function downloadGame(state: GameState) {
+    const serialized = await serializeGame(state);
+    const blob = new Blob([serialized], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mischwald-game.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+export async function uploadGame(): Promise<GameState | null> {
+    if (!confirm("This will replace the current game state. Do you want to continue?")) {
+        return null;
+    }
+
+    return new Promise((resolve) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'application/json';
+        input.onchange = async () => {
+            if (input.files && input.files.length > 0) {
+                const file = input.files[0];
+                const text = await file.text();
+                try {
+                    const gameState = await deserializeGame(text);
+                    resolve(gameState);
+                } catch (e) {
+                    console.error("Failed to load game state:", e);
+                    resolve(null);
+                }
+            }
+        };
+        input.click();
+    });
 }

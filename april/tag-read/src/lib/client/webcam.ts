@@ -1,13 +1,10 @@
 import { detect, initializeApriltag } from "./apriltag";
 import { resolveTag } from "./cards";
 import { AnimalIdentifier, AnimalPosition, CardType } from "./enums";
-import { computeWood } from "./scoring";
+import { computeAndRenderWoods } from "./scoring";
+import { stores } from "./stores";
 
 type CardFacingData = { facing?: { center: { x: number; y: number }, facingAngle: number } };
-
-let currentWood: {
-    [tagId: number]: (AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient: number }) | TreeInstanceData;
-} = {};
 
 export function startWebcam() {
     navigator.mediaDevices.getUserMedia({
@@ -166,9 +163,9 @@ export function startWebcam() {
 
                             if (bestMatch != null) {
                                 // Add it if the match is better that previous
-                                if (!(animal.id in currentWood) || bestMatch.coefficient > (currentWood[animal.id] as any).treeMatchCoefficient) {
+                                if (!(animal.id in stores.gameState.players[stores.currentWood]!) || bestMatch.coefficient > (stores.gameState.players[stores.currentWood][animal.id] as any).treeMatchCoefficient) {
                                     delete animal.facing;
-                                    currentWood[animal.id] = { ...animal, treeMatchCoefficient: bestMatch.coefficient, treeId: bestMatch.tree.id };
+                                    stores.gameState.players[stores.currentWood][animal.id] = { ...animal, treeMatchCoefficient: bestMatch.coefficient, treeId: bestMatch.tree.id };
                                 }
 
                             } else {
@@ -177,9 +174,9 @@ export function startWebcam() {
 
                         });
 
-                        currentWood = { ...currentWood, ...(Object.fromEntries(Object.entries(thisFrameTrees).map(([id, tree]) => [id, { ...tree, facing: undefined }]))) };
-                        console.log("Current wood: ", currentWood);
-                        computeWood(currentWood);
+                        stores.gameState.players[stores.currentWood] = { ...stores.gameState.players[stores.currentWood], ...(Object.fromEntries(Object.entries(thisFrameTrees).map(([id, tree]) => [id, { ...tree, facing: undefined }]))) };
+                        console.log("Current wood: ", stores.currentWood);
+                        computeAndRenderWoods(stores.gameState);
 
                     }
                     setTimeout(() => {

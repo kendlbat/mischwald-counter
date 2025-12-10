@@ -30,3 +30,15 @@ interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> e
 interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I> {
     treeId: number;
 }
+
+interface GameState {
+    players: { [playerName: string]: { [tagId: number]: ReturnType<typeof resolveTag> } },
+    caveScores: { [playerName: string]: number }
+};
+
+interface SignedGameState extends GameState {
+    _appId: string,
+    version: number,
+    signature: string,
+    saveTime: string
+};
