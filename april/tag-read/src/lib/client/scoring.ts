@@ -28,5 +28,5 @@ export async function computeWood(cards: { [tagId: number]: ReturnType<typeof re
 }
 
 function drawWood(cards: { [tagId: number]: ReturnType<typeof resolveTag> }, treeScore: number, verticalSplitScore: number, horizontalSplitScore: number) {
-    document.getElementById("wood-display")!!.innerText = JSON.stringify(cards, null, 2) + `\nCurrent Points: ${treeScore + verticalSplitScore + horizontalSplitScore}`;
+    document.getElementById("wood-display-container")!!.innerText = JSON.stringify(cards, null, 2) + `\nCurrent Points: ${treeScore + verticalSplitScore + horizontalSplitScore}`;
 }
