@@ -275,6 +275,15 @@ export async function startWebcam() {
     }
 }
 
+const isAnimalTrackedElsewhere = (tagId: number, currentWood: string) => {
+    return Object.entries(stores.gameState.players).some(([playerName, cards]) => {
+        if (playerName === currentWood) {
+            return false;
+        }
+        return tagId in cards;
+    });
+};
+
 const drawDetectionsAndUpdateState = (
     context: CanvasRenderingContext2D,
     detections: ApriltagDetectionResult[]
@@ -375,6 +384,10 @@ const drawDetectionsAndUpdateState = (
         }
 
         if (bestMatch != null) {
+            if (isAnimalTrackedElsewhere(animal.id, stores.currentWood)) {
+                console.warn(`Animal tag ${animal.id} already assigned to another wood. Skipping duplicate scan.`);
+                return;
+            }
             if (
                 !(animal.id in stores.gameState.players[stores.currentWood]!) ||
                 bestMatch.coefficient > (stores.gameState.players[stores.currentWood][animal.id] as any).treeMatchCoefficient

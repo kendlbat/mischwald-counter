@@ -75,15 +75,17 @@ async function checkGameValidity(proto: SignedGameState): Promise<SignedGameStat
         return false;
     })) return null;
 
+    const seenTagIds = new Set<number>();
     for (const playerName in proto.players) {
         const cards = proto.players[playerName];
         const tagIds = new Set<number>();
         for (const tagIdStr in cards) {
             const tagId = Number(tagIdStr);
-            if (isNaN(tagId) || tagIds.has(tagId)) {
+            if (isNaN(tagId) || tagIds.has(tagId) || seenTagIds.has(tagId)) {
                 return null; // Invalid tagId or duplicate found
             }
             tagIds.add(tagId);
+            seenTagIds.add(tagId);
         }
     }
 
