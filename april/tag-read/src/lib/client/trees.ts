@@ -4,6 +4,7 @@ abstract class TreeBaseClass implements TreeBaseData, TreeInstanceData {
     type = CardType.Tree as CardType.Tree;
     abstract species: TreeSpecies;
     abstract scoringFunction(trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number;
+    abstract germanName: string;
 
     id: number;
     constructor(id: number) {
@@ -19,6 +20,7 @@ export class TheGreatDecoyTree extends TreeBaseClass {
     }
 
     species: TreeSpecies;
+    germanName = "<Platzhalterbaum>";
 
     scoringFunction = () => {
         return 0;
@@ -28,6 +30,7 @@ export class TheGreatDecoyTree extends TreeBaseClass {
 
 export class Acorn extends TreeBaseClass {
     species = TreeSpecies.Acorn;
+    germanName = "Ahorn";
     scoringFunction = (trees: TreeInstanceData[]) => {
         return trees.length;
     }
@@ -35,6 +38,7 @@ export class Acorn extends TreeBaseClass {
 
 export class Birch extends TreeBaseClass {
     species = TreeSpecies.Birch;
+    germanName = "Birke";
     scoringFunction = () => {
         return 1;
     }
@@ -42,6 +46,7 @@ export class Birch extends TreeBaseClass {
 
 export class Beech extends TreeBaseClass {
     species = TreeSpecies.Beech;
+    germanName = "Buche";
     scoringFunction = (trees: TreeInstanceData[]) => {
         return (trees.filter(tree => tree.species === TreeSpecies.Beech).length) >= 4 ? 5 : 0;
     }
@@ -49,6 +54,7 @@ export class Beech extends TreeBaseClass {
 
 export class DouglasFir extends TreeBaseClass {
     species = TreeSpecies.DouglasFir;
+    germanName = "Douglasie";
     scoringFunction = () => {
         return 5;
     }
@@ -56,6 +62,7 @@ export class DouglasFir extends TreeBaseClass {
 
 export class Oak extends TreeBaseClass {
     species = TreeSpecies.Oak;
+    germanName = "Eiche";
     scoringFunction = (trees: TreeInstanceData[]) => {
         return new Set(trees.map(tree => tree.species)).size >= 8 ? 10 : 0;
     }
@@ -63,6 +70,7 @@ export class Oak extends TreeBaseClass {
 
 export class Chestnut extends TreeBaseClass {
     species = TreeSpecies.Chestnut;
+    germanName = "Kastanie";
     scoringFunction = (trees: TreeInstanceData[], _: any, id: number) => {
         const firstChestnut = trees.find(tree => tree.species === TreeSpecies.Chestnut);
         // Only return score if this is the first chestnut in the list
@@ -76,6 +84,7 @@ export class Chestnut extends TreeBaseClass {
 
 export class Linden extends TreeBaseClass {
     species = TreeSpecies.Linden;
+    germanName = "Linde";
     scoringFunction = (trees: TreeInstanceData[]) => {
         return 1;
     }
@@ -83,6 +92,7 @@ export class Linden extends TreeBaseClass {
 
 export class Fir extends TreeBaseClass {
     species = TreeSpecies.Fir;
+    germanName = "Tanne";
     scoringFunction = (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => {
         return animals.filter(animal => animal.id === id).length * 2;
     }

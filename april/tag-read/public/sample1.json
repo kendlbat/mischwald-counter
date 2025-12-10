@@ -1,0 +1,64 @@
+{
+    "_appId": "https://mischwald.kendlbat.dev/",
+    "caveScores": {
+        "Tobias": 2,
+        "Bingus": 0
+    },
+    "players": {
+        "Tobias": {
+            "1": {
+                "type": "tree",
+                "species": "linden",
+                "germanName": "Linde",
+                "id": 1
+            },
+            "70": {
+                "type": "animal",
+                "identifier": "european-hare",
+                "species": [
+                    "mammal"
+                ],
+                "position": "left",
+                "treeSpecies": "linden",
+                "germanName": "Feldhase",
+                "id": 70,
+                "treeId": 1
+            }
+        },
+        "Bingus": {
+            "2": {
+                "type": "tree",
+                "species": "oak",
+                "germanName": "Eiche",
+                "id": 2
+            },
+            "125": {
+                "type": "animal",
+                "identifier": "great-spotted-woodpecker",
+                "species": [
+                    "bird"
+                ],
+                "position": "above",
+                "treeSpecies": "linden",
+                "germanName": "Buntspecht",
+                "id": 125,
+                "treeId": 2
+            },
+            "1125": {
+                "type": "animal",
+                "identifier": "common-toad",
+                "species": [
+                    "amphibian"
+                ],
+                "position": "below",
+                "treeSpecies": "oak",
+                "germanName": "Erdkröte",
+                "id": 1125,
+                "treeId": 2
+            }
+        }
+    },
+    "saveTime": "2025-12-10T23:07:49.272Z",
+    "signature": "f3e84af5323d237bbbe702461a9e60ea7b4b98221c3a90f2ebd5f7506eb56632",
+    "version": 1
+}

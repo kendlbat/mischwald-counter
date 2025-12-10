@@ -1,3 +1,6 @@
+---
+import "../styles/global.css";
+---
 <!doctype html>
 <html lang="en">
 	<head>
@@ -7,16 +10,7 @@
 		<meta name="generator" content={Astro.generator} />
 		<title>Mischwald</title>
 	</head>
-	<body>
+	<body class="app-body">
 		<slot />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

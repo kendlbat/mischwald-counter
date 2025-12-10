@@ -3,13 +3,74 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout>
-	Mischwald Scorer
-	<div>
-		<button id="upload-game">Upload game</button>
-		<button id="download-game">Download game</button>
-	</div>
-	<a href="/out.pdf">Get printable tags</a>
-	<div id="camera-container"></div>
-	<pre id="wood-display-container"></pre>
+	<main class="page-shell">
+		<section class="page-card hero-card">
+			<h1 class="page-title">
+				Mischwald card scanner & scorer
+			</h1>
+			<div class="action-row">
+				<button id="upload-game" class="primary-button">Upload game / Spiel hochladen</button>
+				<button id="download-game" class="secondary-button">Download game / Spiel herunterladen</button>
+			</div>
+			<a class="link-button" href="/out.pdf" target="_blank" rel="noreferrer">
+				Get printable tags / Druckvorlage
+			</a>
+		</section>
+
+		<section class="page-card wood-selector-card">
+			<header class="section-header">
+				<div>
+					<p class="eyebrow">Players</p>
+					<h2 class="section-title">Wood selection <span class="bilingual-inline">/ Waldauswahl</span></h2>
+				</div>
+			</header>
+			<div class="wood-selector-grid">
+				<label class="selector-field">
+					<span class="selector-label">Active wood / Aktiver Wald</span>
+					<select id="active-wood-select" class="selector-control" aria-label="Select active wood"></select>
+				</label>
+				<form id="rename-wood-form" class="selector-field" autocomplete="off">
+					<span class="selector-label">Rename wood / Wald umbenennen</span>
+					<div class="selector-inline">
+						<input id="rename-wood-input" class="selector-control" type="text" maxlength="32" placeholder="Enter wood name / Holzname eingeben" required />
+						<button type="submit" class="tertiary-button">Rename / Umbenennen</button>
+					</div>
+				</form>
+				<div class="selector-actions">
+					<button id="add-wood-button" type="button" class="secondary-button">Add wood / Wald hinzufügen</button>
+					<button id="remove-wood-button" type="button" class="tertiary-button danger-button">Remove wood / Wald entfernen</button>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-card camera-card">
+			<header class="section-header">
+				<div>
+					<p class="eyebrow">Scanner</p>
+				</div>
+			</header>
+			<div id="camera-container" class="camera-container"></div>
+		</section>
+
+		<section class="page-card scoreboard-card">
+			<header class="section-header">
+				<div>
+					<p class="eyebrow">Game</p>
+					<h2 class="section-title">Scoreboard <span class="bilingual-inline">/ Wertung</span></h2>
+				</div>
+			</header>
+			<div id="scoreboard-container" class="scoreboard-grid"></div>
+		</section>
+
+		<section class="page-card wood-card">
+			<header class="section-header">
+				<div>
+					<p class="eyebrow">Status</p>
+					<h2 class="section-title">Wood display <span class="bilingual-inline">/ Waldübersicht</span></h2>
+				</div>
+			</header>
+			<div id="wood-display-container" class="wood-display"></div>
+		</section>
+	</main>
 	<script src="../lib/client/index.ts"></script>
 </Layout>

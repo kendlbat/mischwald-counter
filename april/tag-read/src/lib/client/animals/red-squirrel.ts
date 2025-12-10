@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base.js";
 // Eichhörnchen
 export class RedSquirrel<P extends AnimalPosition.Above> extends AnimalBaseClass<P, AnimalIdentifier.RedSquirrel> {
     identifier = AnimalIdentifier.RedSquirrel as AnimalIdentifier.RedSquirrel;
+    germanName = "Eichhörnchen";
     species = new Set([AnimalSpecies.Mammal]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base";
 // Braunes Langohr
 export class BrownLongEaredBat<P extends AnimalPosition.Left | AnimalPosition.Right> extends AnimalBaseClass<P, AnimalIdentifier.BrownLongEaredBat> {
     identifier = AnimalIdentifier.BrownLongEaredBat as AnimalIdentifier.BrownLongEaredBat;
+    germanName = "Braunes Langohr";
     species = new Set([AnimalSpecies.Bat]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

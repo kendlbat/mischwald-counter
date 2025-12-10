@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base";
 // Holzbiene
 export class VioletCarpenterBee<P extends AnimalPosition.Left | AnimalPosition.Right> extends AnimalBaseClass<P, AnimalIdentifier.VioletCarpenterBee> {
     identifier = AnimalIdentifier.VioletCarpenterBee as AnimalIdentifier.VioletCarpenterBee;
+    germanName = "Holzbiene";
     species = new Set([AnimalSpecies.Insect]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

@@ -5,6 +5,7 @@ interface HasId {
 interface TreeBaseData extends PlayingCard<CardType.Tree> {
     species: TreeSpecies;
     scoringFunction: (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
+    germanName: string;
 }
 
 interface TreeInstanceData extends TreeBaseData, HasId { }
@@ -25,6 +26,7 @@ interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> e
     position: P;
     treeSpecies: TreeSpecies;
     scoringFunction: (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
+    germanName: string;
 }
 
 interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I> {

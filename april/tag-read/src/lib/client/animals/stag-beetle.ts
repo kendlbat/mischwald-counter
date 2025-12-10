@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base.js";
 // Hirschkäfer
 export class StagBeetle<P extends AnimalPosition.Below> extends AnimalBaseClass<P, AnimalIdentifier.StagBeetle> {
     identifier = AnimalIdentifier.StagBeetle as AnimalIdentifier.StagBeetle;
+    germanName = "Hirschkäfer";
     species = new Set([AnimalSpecies.Insect]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

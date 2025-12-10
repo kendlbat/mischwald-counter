@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base.js";
 // Erdkröte
 export class CommonToad<P extends AnimalPosition.Below> extends AnimalBaseClass<P, AnimalIdentifier.CommonToad> {
     identifier = AnimalIdentifier.CommonToad as AnimalIdentifier.CommonToad;
+    germanName = "Erdkröte";
     species = new Set([AnimalSpecies.Amphibian]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

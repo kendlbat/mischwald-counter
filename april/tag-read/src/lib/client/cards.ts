@@ -62,7 +62,6 @@ export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<Ani
             return (card as SplitCardBaseData<any>).first as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
         }
     } else {
-        console.log(card);
         return card as TreeInstanceData;
     }
 }

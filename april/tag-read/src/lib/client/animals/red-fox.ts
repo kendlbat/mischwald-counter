@@ -4,6 +4,7 @@ import { AnimalBaseClass } from "./base";
 // Fuchs
 export class RedFox<P extends AnimalPosition.Left | AnimalPosition.Right> extends AnimalBaseClass<P, AnimalIdentifier.RedFox> {
     identifier = AnimalIdentifier.RedFox as AnimalIdentifier.RedFox;
+    germanName = "Fuchs";
     species = new Set([AnimalSpecies.Mammal]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {
