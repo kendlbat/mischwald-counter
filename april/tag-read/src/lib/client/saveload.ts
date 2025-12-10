@@ -1,5 +1,5 @@
-import { cards, type resolveTag } from "./cards"
-import { CardType } from "./enums";
+import { resolveTag } from "./cards"
+import { CardType, AnimalSpecies } from "./enums";
 
 const currentVersion = 1;
 const secret = "kendlbat";
@@ -106,27 +106,15 @@ export async function deserializeGame(serialized: string): Promise<GameState> {
                 Object.fromEntries(
                     Object.entries(playerCards).map(([tagIdStr, cardData]) => {
                         const tagId = Number(tagIdStr);
-                        let resolvedCard: ReturnType<typeof resolveTag>;
-                        if (cardData.type === CardType.Tree) {
-                            resolvedCard = {
-                                ...cardData,
-                                scoringFunction: (cards[tagId] as TreeInstanceData).scoringFunction
-                            } as ReturnType<typeof resolveTag>;
-                        } else if (cardData.type === CardType.Animal) {
-                            if (tagId >= 1000) {
-                                resolvedCard = {
-                                    ...cardData,
-                                    scoringFunction: (cards[tagId - 1000] as SplitCardBaseData<any>).second.scoringFunction
-                                } as ReturnType<typeof resolveTag>;
-                            } else {
-                                resolvedCard = {
-                                    ...cardData,
-                                    scoringFunction: (cards[tagId] as SplitCardBaseData<any>).first.scoringFunction
-                                } as ReturnType<typeof resolveTag>;
-                            }
-                        } else {
-                            throw new Error(`Unknown card type: ${cardData.type}`);
-                        }
+                        const templateCard = resolveTag(tagId);
+                        const species = templateCard.type === CardType.Animal
+                            ? new Set(templateCard.species as Set<AnimalSpecies>)
+                            : templateCard.species;
+                        const resolvedCard: ReturnType<typeof resolveTag> = {
+                            ...cardData,
+                            species,
+                            scoringFunction: templateCard.scoringFunction
+                        };
                         return [tagId, resolvedCard];
                     })
                 )

@@ -230,9 +230,18 @@ const createTreeTile = (player: string, group: TreeGroup) => {
     const header = document.createElement("header");
     header.className = "tree-tile-header";
 
+    const titleStack = document.createElement("div");
+    titleStack.className = "tree-title-stack";
+
     const title = document.createElement("h4");
     title.className = "tree-title";
     title.textContent = formatLabel(group.tree.species);
+
+    const titleGerman = document.createElement("span");
+    titleGerman.className = "tree-title-german";
+    titleGerman.textContent = group.tree.germanName;
+
+    titleStack.append(title, titleGerman);
 
     const tagBadge = document.createElement("span");
     tagBadge.className = "tree-tag";
@@ -241,10 +250,10 @@ const createTreeTile = (player: string, group: TreeGroup) => {
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "tree-remove-button";
-    removeBtn.textContent = "Remove tree";
+    removeBtn.textContent = "Remove tree / Baum entfernen";
     removeBtn.addEventListener("click", () => removeCard(player, group.treeTagId));
 
-    header.append(title, tagBadge, removeBtn);
+    header.append(titleStack, tagBadge, removeBtn);
 
     const grid = document.createElement("div");
     grid.className = "tree-slot-grid";
