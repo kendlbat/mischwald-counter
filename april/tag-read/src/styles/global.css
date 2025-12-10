@@ -696,6 +696,22 @@ button:active {
 }
 
 
+.license-block {
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  background: rgba(6, 19, 12, 0.75);
+  padding: 1rem;
+}
+
+.license-block pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "JetBrains Mono", "Space Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+
 .wood-empty {
   margin: 0;
   padding: 1rem;

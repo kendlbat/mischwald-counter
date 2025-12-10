@@ -37,10 +37,15 @@ document.querySelector("#download-game")!.addEventListener("click", async () => 
 
 startWebcam();
 
+const unsavedReloadWarning = "You have unsaved changes. Are you sure you want to reload?";
+
+const hasScannedCards = () =>
+    Object.values(stores.gameState.players).some((cards) => Object.keys(cards).length > 0);
+
 window.addEventListener("beforeunload", (event) => {
-    if (Object.values(stores.gameState.players).some(cards => Object.keys(cards).length > 0)) {
-        event.preventDefault();
-        event.returnValue = "You have unsaved changes. Are you sure you want to reload?";
+    if (hasScannedCards()) {
+        event.returnValue = unsavedReloadWarning;
+        return unsavedReloadWarning;
     }
 });
 
