@@ -1,16 +1,22 @@
 import type { resolveTag } from "./cards";
 import { CardType, AnimalPosition, AnimalIdentifier, SplitCardDirection } from "./enums";
 import { deserializeGame, serializeGame } from "./saveload";
+import { TheGreatDecoyTree } from "./trees";
 
 export async function computeWood(cards: { [tagId: number]: ReturnType<typeof resolveTag> }) {
-    const trees = Object.values(cards).filter(card => card.type === CardType.Tree) as TreeInstanceData[];
+    const rawTrees = Object.values(cards).filter(card => card.type === CardType.Tree) as TreeInstanceData[];
+
+
     const animals = Object.values(cards).filter(card => card.type === CardType.Animal) as AnimalInstanceData<AnimalPosition, AnimalIdentifier>[];
+    const trees = [...rawTrees, ...Object.values(animals).filter(animal => animal.identifier === AnimalIdentifier.VioletCarpenterBee).map(bee => {
+        return new TheGreatDecoyTree(bee.treeSpecies, 10000 + bee.id);
+    })]
     const animalsVerticalSplit = animals.filter(animal => new Set([AnimalPosition.Left, AnimalPosition.Right]).has(animal.position));
     const animalsHorizontalSplit = animals.filter(animal => new Set([AnimalPosition.Above, AnimalPosition.Below]).has(animal.position));
 
-    const treeScore = trees.reduce((sum, tree) => sum + tree.scoringFunction(trees, animals, tree.id), 0);
-    const animalsVerticalSplitScore = animalsVerticalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, trees, animals, animal.id), 0);
-    const animalsHorizontalSplitScore = animalsHorizontalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, trees, animals, animal.id), 0);
+    const treeScore = rawTrees.reduce((sum, tree) => sum + tree.scoringFunction(rawTrees, animals, tree.id), 0);
+    const animalsVerticalSplitScore = animalsVerticalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, rawTrees, animals, animal.id), 0);
+    const animalsHorizontalSplitScore = animalsHorizontalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, rawTrees, animals, animal.id), 0);
 
     // console.log("Current wood: ", cards);
 

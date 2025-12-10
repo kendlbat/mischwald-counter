@@ -3,9 +3,11 @@
 -   [ ] Multi-wood support
 -   [ ] Linden scoring
 -   [ ] Buntspecht (Great Spotted Woodpecker) scoring (Same functionality as Linde)
--   [ ] Holzbiene (Violet Carpenter Bee) scoring
+-   [x] Holzbiene (Violet Carpenter Bee) scoring
 -   [ ] Better ui
 -   [ ] Save/Load game state
+    -   [x] Logic
+    -   [ ] UI
 -   [ ] Single capture support
 -   [ ] Add link to out.pdf
     -   [x] embed link in the pdf

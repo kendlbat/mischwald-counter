@@ -1,7 +1,7 @@
 import { detect, initializeApriltag } from "./apriltag";
 import { resolveTag } from "./cards";
 import { AnimalIdentifier, AnimalPosition, CardType } from "./enums";
-import { computeWood } from "./ui";
+import { computeWood } from "./scoring";
 
 type CardFacingData = { facing?: { center: { x: number; y: number }, facingAngle: number } };
 

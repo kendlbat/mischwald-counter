@@ -11,6 +11,21 @@ abstract class TreeBaseClass implements TreeBaseData, TreeInstanceData {
     }
 }
 
+// Special tree for scoring the Violet Carpenter Bee (Holzbiene)
+export class TheGreatDecoyTree extends TreeBaseClass {
+    constructor(species: TreeSpecies, id: number) {
+        super(id);
+        this.species = species;
+    }
+
+    species: TreeSpecies;
+
+    scoringFunction = () => {
+        return 0;
+    };
+}
+
+
 export class Acorn extends TreeBaseClass {
     species = TreeSpecies.Acorn;
     scoringFunction = (trees: TreeInstanceData[]) => {
