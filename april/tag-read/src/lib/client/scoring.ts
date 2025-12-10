@@ -276,7 +276,7 @@ const createTreeCore = (tree: TreeInstanceData) => {
 
     const species = document.createElement("p");
     species.className = "tree-core-title";
-    species.textContent = formatLabel(tree.species);
+    species.textContent = formatTreeSpeciesLabel(tree.species);
 
     const subtitle = document.createElement("span");
     subtitle.className = "tree-core-subtitle";
@@ -343,9 +343,17 @@ const createAnimalChip = (player: string, entry: AnimalSlotEntry, slot?: SlotKey
 
     topRow.append(nameStack, removeBtn);
 
-    const meta = document.createElement("span");
+    const meta = document.createElement("div");
     meta.className = "animal-chip-meta";
-    meta.textContent = `Tag #${entry.tagId}`;
+
+    const tagInfo = document.createElement("span");
+    tagInfo.textContent = `Tag #${entry.tagId}`;
+
+    const speciesInfo = document.createElement("span");
+    speciesInfo.className = "animal-chip-species";
+    speciesInfo.textContent = formatTreeSpeciesLabel(entry.card.treeSpecies);
+
+    meta.append(tagInfo, speciesInfo);
 
     chip.append(topRow, meta);
     return chip;
@@ -461,6 +469,26 @@ const formatLabel = (value?: string | AnimalPosition | TreeSpecies) => {
         .toString()
         .replace(/[-_]/g, " ")
         .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+const treeSpeciesGermanNames: Record<TreeSpecies, string> = {
+    [TreeSpecies.Acorn]: "Ahorn",
+    [TreeSpecies.Birch]: "Birke",
+    [TreeSpecies.Beech]: "Buche",
+    [TreeSpecies.DouglasFir]: "Douglasie",
+    [TreeSpecies.Oak]: "Eiche",
+    [TreeSpecies.Chestnut]: "Kastanie",
+    [TreeSpecies.Linden]: "Linde",
+    [TreeSpecies.Fir]: "Tanne"
+};
+
+const formatTreeSpeciesLabel = (species?: TreeSpecies) => {
+    if (!species) {
+        return "";
+    }
+    const english = formatLabel(species);
+    const german = treeSpeciesGermanNames[species] ?? english;
+    return bilingualLabel(english, german);
 };
 
 const removeCard = (player: string, tagId: number) => {

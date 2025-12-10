@@ -656,7 +656,15 @@ button:active {
 }
 
 .animal-chip-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.animal-chip-species {
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
