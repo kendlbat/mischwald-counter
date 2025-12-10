@@ -112,12 +112,12 @@ async function main() {
                 return [
                     {
                         id: parseInt(key),
-                        rotation: 0,
+                        rotation: 180,
                         label: key + "T"
                     },
                     {
                         id: parseInt(key.padStart(4, "1000")),
-                        rotation: 180,
+                        rotation: 0,
                         label: key + "B"
                     }
                 ];
