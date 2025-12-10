@@ -1,17 +1,7 @@
 # TODO
 
--   [ ] Multi-wood support
--   [ ] Linden scoring
--   [ ] Buntspecht (Great Spotted Woodpecker) scoring (Same functionality as Linde)
--   [x] Holzbiene (Violet Carpenter Bee) scoring
--   [ ] Better ui
--   [ ] Save/Load game state
-    -   [x] Logic
-    -   [ ] UI
 -   [ ] Single capture support
--   [ ] Add link to out.pdf
-    -   [x] embed link in the pdf
-    -   [ ] add link to pdf on the webpage
 -   [ ] Add proper credits / license information
 -   [ ] Add sound effects
 -   [ ] Add tests (optional)
+-   [ ] Multi-card verification (hare & toad)
