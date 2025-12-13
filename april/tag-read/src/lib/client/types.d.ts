@@ -34,7 +34,7 @@ interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifie
 }
 
 interface GameState {
-    players: { [playerName: string]: { [tagId: number]: ReturnType<typeof resolveTag> } },
+    players: { [playerName: string]: { [tagId: number]: TreeInstanceData | AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient: number } } },
     caveScores: { [playerName: string]: number }
 };
 

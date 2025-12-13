@@ -1,5 +1,5 @@
 import { resolveTag } from "./cards"
-import { CardType, AnimalSpecies } from "./enums";
+import { CardType, AnimalSpecies, TreeSpecies, AnimalIdentifier, AnimalPosition } from "./enums";
 
 const currentVersion = 1;
 const secret = "kendlbat";
@@ -109,15 +109,30 @@ export async function deserializeGame(serialized: string): Promise<GameState> {
                     Object.entries(playerCards).map(([tagIdStr, cardData]) => {
                         const tagId = Number(tagIdStr);
                         const templateCard = resolveTag(tagId);
-                        const species = templateCard.type === CardType.Animal
+                        const species: Set<AnimalSpecies> | TreeSpecies = templateCard.type === CardType.Animal
                             ? new Set(templateCard.species as Set<AnimalSpecies>)
                             : templateCard.species;
-                        const resolvedCard: ReturnType<typeof resolveTag> = {
-                            ...cardData,
-                            species,
-                            scoringFunction: templateCard.scoringFunction
-                        };
-                        return [tagId, resolvedCard];
+
+
+                        if (templateCard.type === CardType.Animal) {
+                            return [
+                                tagId,
+                                {
+                                    ...cardData,
+                                    species,
+                                    scoringFunction: templateCard.scoringFunction
+                                } as AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient: number }
+                            ];
+                        }
+
+                        return [
+                            tagId,
+                            {
+                                ...cardData,
+                                species,
+                                scoringFunction: templateCard.scoringFunction
+                            } as TreeInstanceData
+                        ];
                     })
                 )
             ])

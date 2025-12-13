@@ -43,15 +43,20 @@ export async function computeAndRenderWoods(state: GameState) {
     }
 
     for (const [player, cards] of Object.entries(state.players)) {
+
+        console.log("Computing wood for player:", player);
+        console.log("Current cards:", cards);
+
         const rawTrees = Object.values(cards).filter(card => card.type === CardType.Tree) as TreeInstanceData[];
 
         const animals = Object.values(cards).filter(card => card.type === CardType.Animal) as AnimalInstanceData<AnimalPosition, AnimalIdentifier>[];
         const decoyTrees = Object.values(animals)
             .filter(animal => animal.identifier === AnimalIdentifier.VioletCarpenterBee)
-            .map(bee => new TheGreatDecoyTree(bee.treeSpecies, 10000 + bee.id));
+            .map(bee => new TheGreatDecoyTree(rawTrees.find(tree => tree.id === bee.treeId)?.species, 10000 + bee.id));
         const scoringTrees = [...rawTrees, ...decoyTrees];
         const animalsVerticalSplit = animals.filter(animal => new Set([AnimalPosition.Left, AnimalPosition.Right]).has(animal.position));
         const animalsHorizontalSplit = animals.filter(animal => new Set([AnimalPosition.Above, AnimalPosition.Below]).has(animal.position));
+
 
         const treeScore = scoringTrees.reduce((sum, tree) => sum + tree.scoringFunction(scoringTrees, animals, tree.id), 0);
         const animalsVerticalSplitScore = animalsVerticalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, scoringTrees, animals, animal.id), 0);

@@ -94,7 +94,7 @@ export class Fir extends TreeBaseClass {
     species = TreeSpecies.Fir;
     germanName = "Tanne";
     scoringFunction = (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => {
-        return animals.filter(animal => animal.id === id).length * 2;
+        return animals.filter(animal => animal.treeId === id).length * 2;
     }
 }
 

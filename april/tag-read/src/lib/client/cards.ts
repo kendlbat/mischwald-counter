@@ -50,7 +50,7 @@ import { FlyAgaric } from "./animals/fly-agaric";
 import { PennyBun } from "./animals/penny-bun";
 import { ParasolMushroom } from "./animals/parasol-mushroom";
 
-export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId {
+export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<AnimalPosition, AnimalIdentifier> {
     const isSecondHalf = tagId >= 1000;
     const cardId = isSecondHalf ? tagId - 1000 : tagId;
     const card = cards[cardId];
@@ -59,7 +59,7 @@ export function resolveTag(tagId: number): TreeInstanceData | AnimalBaseData<Ani
         if (isSecondHalf) {
             return (card as SplitCardBaseData<any>).second as AnimalBaseData<AnimalPosition, AnimalIdentifier>;
         } else {
-            return (card as SplitCardBaseData<any>).first as AnimalBaseData<AnimalPosition, AnimalIdentifier> & HasId;
+            return (card as SplitCardBaseData<any>).first as AnimalBaseData<AnimalPosition, AnimalIdentifier>;
         }
     } else {
         return card as TreeInstanceData;
