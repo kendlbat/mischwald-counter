@@ -14,6 +14,82 @@ const renameInput = document.querySelector<HTMLInputElement>("#rename-wood-input
 const addWoodButton = document.querySelector<HTMLButtonElement>("#add-wood-button");
 const removeWoodButton = document.querySelector<HTMLButtonElement>("#remove-wood-button");
 const caveScoreContainer = document.querySelector<HTMLDivElement>("#cave-scores");
+const cameraContainer = document.querySelector<HTMLDivElement>("#camera-container");
+const startScanButton = document.createElement("button");
+startScanButton.type = "button";
+startScanButton.className = "primary-button";
+startScanButton.textContent = "Start scanning / Scan starten";
+
+let scannerCleanup: (() => void) | null = null;
+let scannerActive = false;
+let scannerPendingStart = false;
+let scannerCancelOnStart = false;
+
+const renderCameraPlaceholder = () => {
+    if (!cameraContainer) {
+        return;
+    }
+    cameraContainer.replaceChildren();
+    const placeholder = document.createElement("div");
+    placeholder.className = "camera-start-state";
+
+    const message = document.createElement("p");
+    message.textContent = "Scanner is inactive. Start scanning after selecting a wood. / Scanner ist inaktiv. Nach Waldwahl Scan starten.";
+
+    placeholder.append(message, startScanButton);
+    cameraContainer.append(placeholder);
+};
+
+const startScanning = async () => {
+    if (scannerActive || scannerPendingStart || !cameraContainer) {
+        return;
+    }
+    scannerPendingStart = true;
+    scannerCancelOnStart = false;
+    startScanButton.disabled = true;
+    cameraContainer.replaceChildren();
+    try {
+        const cleanup = await startWebcam();
+        scannerPendingStart = false;
+        if (scannerCancelOnStart) {
+            cleanup();
+            scannerCancelOnStart = false;
+            startScanButton.disabled = false;
+            renderCameraPlaceholder();
+            return;
+        }
+        scannerCleanup = cleanup;
+        scannerActive = true;
+    } catch (error) {
+        scannerPendingStart = false;
+        console.error("Unable to start scanner", error);
+        startScanButton.disabled = false;
+        renderCameraPlaceholder();
+    }
+};
+
+const stopScanner = () => {
+    if (scannerPendingStart) {
+        scannerCancelOnStart = true;
+    }
+    if (scannerCleanup) {
+        scannerCleanup();
+        scannerCleanup = null;
+    }
+    scannerActive = false;
+    scannerPendingStart = false;
+    scannerCancelOnStart = false;
+    startScanButton.disabled = false;
+    renderCameraPlaceholder();
+};
+
+const resetScannerState = () => {
+    stopScanner();
+};
+
+startScanButton.addEventListener("click", () => {
+    void startScanning();
+});
 
 initializeWoodManager();
 
@@ -23,6 +99,7 @@ document.querySelector("#upload-game")!.addEventListener("click", async () => {
         alert("Game state uploaded successfully.");
         stores.gameState = uploaded;
         stores.currentWood = Object.keys(uploaded.players)[0] || "Wood 1";
+        resetScannerState();
         ensureWoodBounds();
         refreshWoodControls();
         void computeAndRenderWoods(stores.gameState);
@@ -34,8 +111,6 @@ document.querySelector("#upload-game")!.addEventListener("click", async () => {
 document.querySelector("#download-game")!.addEventListener("click", async () => {
     await downloadGame(stores.gameState);
 });
-
-startWebcam();
 
 const unsavedReloadWarning = "You have unsaved changes. Are you sure you want to reload?";
 
@@ -53,6 +128,7 @@ function initializeWoodManager() {
     ensureWoodBounds();
     refreshWoodControls();
     renderCaveScores();
+    renderCameraPlaceholder();
 
     woodSelect?.addEventListener("change", (event) => {
         const selected = (event.target as HTMLSelectElement).value;
@@ -80,6 +156,7 @@ function initializeWoodManager() {
         const name = generateWoodName();
         createWoodSlot(name);
         stores.currentWood = name;
+        resetScannerState();
         postWoodUpdate();
     });
 
@@ -101,6 +178,7 @@ function initializeWoodManager() {
         delete stores.gameState.caveScores[current];
         const remaining = getWoodNames();
         stores.currentWood = remaining[0];
+        resetScannerState();
         postWoodUpdate();
     });
 
@@ -120,6 +198,7 @@ function ensureWoodBounds() {
     }
     if (!stores.currentWood || !(stores.currentWood in stores.gameState.players)) {
         stores.currentWood = getWoodNames()[0];
+        resetScannerState();
     }
 }
 
@@ -153,7 +232,11 @@ function setCurrentWood(name: string) {
     if (!(name in stores.gameState.players)) {
         return;
     }
+    if (stores.currentWood === name) {
+        return;
+    }
     stores.currentWood = name;
+    resetScannerState();
     refreshWoodControls();
     void computeAndRenderWoods(stores.gameState);
 }
@@ -172,6 +255,7 @@ function renameWood(newName: string) {
     stores.gameState.players[newName] = currentCards;
     stores.gameState.caveScores[newName] = currentCave;
     stores.currentWood = newName;
+    resetScannerState();
     postWoodUpdate();
 }
 

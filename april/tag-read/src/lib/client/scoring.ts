@@ -233,13 +233,15 @@ const createTreeTile = (player: string, group: TreeGroup) => {
     const titleStack = document.createElement("div");
     titleStack.className = "tree-title-stack";
 
+    const speciesLabel = formatTreeSpeciesLabel(group.tree.species);
+
     const title = document.createElement("h4");
     title.className = "tree-title";
-    title.textContent = formatLabel(group.tree.species);
+    title.textContent = speciesLabel.english;
 
     const titleGerman = document.createElement("span");
     titleGerman.className = "tree-title-german";
-    titleGerman.textContent = group.tree.germanName;
+    titleGerman.textContent = speciesLabel.german;
 
     titleStack.append(title, titleGerman);
 
@@ -274,9 +276,19 @@ const createTreeCore = (tree: TreeInstanceData) => {
     const center = document.createElement("div");
     center.className = "tree-slot tree-slot--center";
 
-    const species = document.createElement("p");
+    const label = formatTreeSpeciesLabel(tree.species);
+
+    const species = document.createElement("div");
     species.className = "tree-core-title";
-    species.textContent = formatTreeSpeciesLabel(tree.species);
+
+    const englishLine = document.createElement("span");
+    englishLine.textContent = label.english;
+
+    const germanLine = document.createElement("span");
+    germanLine.className = "tree-core-title-secondary";
+    germanLine.textContent = label.german;
+
+    species.append(englishLine, germanLine);
 
     const subtitle = document.createElement("span");
     subtitle.className = "tree-core-subtitle";
@@ -332,16 +344,7 @@ const createAnimalChip = (player: string, entry: AnimalSlotEntry, slot?: SlotKey
 
     nameStack.append(name, germanName);
 
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "animal-chip-remove";
-    const removeLabelEnglish = `Remove ${formatLabel(entry.card.identifier)}`;
-    const removeLabelGerman = `Entferne ${entry.card.germanName}`;
-    removeBtn.setAttribute("aria-label", bilingualLabel(removeLabelEnglish, removeLabelGerman));
-    removeBtn.innerHTML = "&times;";
-    removeBtn.addEventListener("click", () => removeCard(player, entry.tagId));
-
-    topRow.append(nameStack, removeBtn);
+    topRow.append(nameStack);
 
     const meta = document.createElement("div");
     meta.className = "animal-chip-meta";
@@ -351,11 +354,24 @@ const createAnimalChip = (player: string, entry: AnimalSlotEntry, slot?: SlotKey
 
     const speciesInfo = document.createElement("span");
     speciesInfo.className = "animal-chip-species";
-    speciesInfo.textContent = formatTreeSpeciesLabel(entry.card.treeSpecies);
+    speciesInfo.textContent = formatTreeSpeciesInline(entry.card.treeSpecies);
 
     meta.append(tagInfo, speciesInfo);
 
-    chip.append(topRow, meta);
+    const actions = document.createElement("div");
+    actions.className = "animal-chip-actions";
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "animal-chip-remove";
+    const removeLabelEnglish = `Remove ${formatLabel(entry.card.identifier)}`;
+    const removeLabelGerman = `Entferne ${entry.card.germanName}`;
+    removeBtn.setAttribute("aria-label", bilingualLabel(removeLabelEnglish, removeLabelGerman));
+    removeBtn.innerHTML = "&times;";
+    removeBtn.addEventListener("click", () => removeCard(player, entry.tagId));
+
+    actions.append(removeBtn);
+    chip.append(topRow, meta, actions);
     return chip;
 };
 
@@ -483,12 +499,17 @@ const treeSpeciesGermanNames: Record<TreeSpecies, string> = {
 };
 
 const formatTreeSpeciesLabel = (species?: TreeSpecies) => {
-    if (!species) {
+    const english = species ? formatLabel(species) : "";
+    const german = species ? treeSpeciesGermanNames[species] ?? english : "";
+    return { english, german };
+};
+
+const formatTreeSpeciesInline = (species?: TreeSpecies) => {
+    const label = formatTreeSpeciesLabel(species);
+    if (!label.english && !label.german) {
         return "";
     }
-    const english = formatLabel(species);
-    const german = treeSpeciesGermanNames[species] ?? english;
-    return bilingualLabel(english, german);
+    return bilingualLabel(label.english || label.german, label.german || label.english);
 };
 
 const removeCard = (player: string, tagId: number) => {

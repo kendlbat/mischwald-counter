@@ -15,8 +15,73 @@ type OrientationState = {
     manualRotation: number;
 };
 
+type FrameSource = HTMLVideoElement | ImageBitmap;
 const ROTATION_STEP = 90;
 const ROTATION_STORAGE_KEY = "mischwald:webcamRotation";
+
+const doesPreferTouchInput = () => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return false;
+    }
+    const hoverNone = window.matchMedia("(hover: none)").matches;
+    const pointerCoarse = window.matchMedia("(pointer: coarse)").matches;
+    return hoverNone || pointerCoarse;
+};
+
+const hasHighQualityStillCaptureSupport = () => {
+    if (typeof window === "undefined" || typeof ImageCapture === "undefined") {
+        return false;
+    }
+    const supportedConstraints = navigator.mediaDevices?.getSupportedConstraints?.();
+    if (!supportedConstraints) {
+        return false;
+    }
+    return Boolean(supportedConstraints.width || supportedConstraints.height || supportedConstraints.aspectRatio);
+};
+
+const shouldDisplayStillCaptureControl = () => doesPreferTouchInput() && hasHighQualityStillCaptureSupport();
+
+type AudioContextConstructor = typeof AudioContext;
+
+const getAudioContextConstructor = (): AudioContextConstructor | null => {
+    if (typeof window === "undefined") {
+        return null;
+    }
+    const withWebkit = window as typeof window & { webkitAudioContext?: AudioContextConstructor };
+    return window.AudioContext ?? withWebkit.webkitAudioContext ?? null;
+};
+
+const createScanSuccessPlayer = () => {
+    let context: AudioContext | null = null;
+    return () => {
+        const AudioContextCtor = getAudioContextConstructor();
+        if (!AudioContextCtor) {
+            return;
+        }
+        if (!context) {
+            context = new AudioContextCtor();
+        }
+        if (context.state === "suspended") {
+            void context.resume();
+        }
+        const now = context.currentTime;
+        const duration = 0.25;
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        const oscillator = context.createOscillator();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, now);
+
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration + 0.05);
+    };
+};
+
+const playScanSuccess = createScanSuccessPlayer();
 
 const normalizeRotation = (value: number) => {
     const normalized = ((Math.round(value / ROTATION_STEP) * ROTATION_STEP) % 360 + 360) % 360;
@@ -95,16 +160,18 @@ const ensureCanvasMatchesVideo = (canvas: HTMLCanvasElement, video: HTMLVideoEle
     }
 };
 
-const renderVideoFrame = (
+const renderFrame = (
     context: CanvasRenderingContext2D,
     canvas: HTMLCanvasElement,
-    video: HTMLVideoElement,
+    source: FrameSource,
     rotation: number
 ) => {
+    const sourceWidth = "videoWidth" in source ? source.videoWidth : source.width;
+    const sourceHeight = "videoHeight" in source ? source.videoHeight : source.height;
     const radians = (rotation * Math.PI) / 180;
     context.translate(canvas.width / 2, canvas.height / 2);
     context.rotate(radians);
-    context.drawImage(video, -video.videoWidth / 2, -video.videoHeight / 2, video.videoWidth, video.videoHeight);
+    context.drawImage(source, -sourceWidth / 2, -sourceHeight / 2, sourceWidth, sourceHeight);
 };
 
 const createFloatingButton = (label: string, ariaLabel: string, onClick: () => void) => {
@@ -163,14 +230,14 @@ const persistManualRotation = (rotation: number) => {
     }
 };
 
-export async function startWebcam() {
+export async function startWebcam(): Promise<() => void> {
     if (typeof window === "undefined") {
-        return;
+        return () => { };
     }
     const container = document.getElementById("camera-container");
     if (!container) {
         console.error("Camera container not found");
-        return;
+        return () => { };
     }
 
     container.replaceChildren();
@@ -183,7 +250,7 @@ export async function startWebcam() {
     const context = canvas.getContext("2d");
     if (!context) {
         console.error("Unable to acquire 2D context for webcam canvas");
-        return;
+        return () => { };
     }
 
     const orientationState: OrientationState = {
@@ -191,7 +258,7 @@ export async function startWebcam() {
         manualRotation: readStoredManualRotation()
     };
 
-    const cleanupOrientation = setupOrientationDetection((rotation) => {
+    let cleanupOrientation: (() => void) | null = setupOrientationDetection((rotation) => {
         orientationState.deviceRotation = rotation;
     });
 
@@ -206,16 +273,92 @@ export async function startWebcam() {
     headerRotateButton?.addEventListener("click", rotatePreview);
 
     const controls = createControlsOverlay(rotatePreview);
+    const displayCaptureControl = shouldDisplayStillCaptureControl();
+    let captureButton: HTMLButtonElement | null = null;
+    let captureInFlight = false;
+    let stream: MediaStream | null = null;
+    let cleanedUp = false;
+    let video: HTMLVideoElement | null = null;
+    let imageCapture: ImageCapture | null = null;
+
+    const processDetectionsOnCanvas = async () => {
+        try {
+            const detections = await detect(context.getImageData(0, 0, canvas.width, canvas.height));
+            if (detections.length > 0) {
+                drawDetectionsAndUpdateState(context, detections);
+            }
+        } catch (error) {
+            console.error("Error while processing detections", error);
+        }
+    };
+
+    const captureStillImage = async () => {
+        const button = captureButton;
+        if (captureInFlight || !button || !video) {
+            return;
+        }
+        captureInFlight = true;
+        button.disabled = true;
+        const effectiveRotation = normalizeRotation(orientationState.deviceRotation + orientationState.manualRotation);
+        try {
+            if (imageCapture && typeof createImageBitmap === "function") {
+                const photoBlob = await imageCapture.takePhoto();
+                const bitmap = await createImageBitmap(photoBlob);
+                context.save();
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                renderFrame(context, canvas, bitmap, effectiveRotation);
+                context.restore();
+                await processDetectionsOnCanvas();
+                bitmap.close?.();
+            } else {
+                context.save();
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                renderFrame(context, canvas, video, effectiveRotation);
+                context.restore();
+                await processDetectionsOnCanvas();
+            }
+        } catch (error) {
+            console.error("Error capturing still image", error);
+        } finally {
+            captureInFlight = false;
+            button.disabled = false;
+        }
+    };
+
+    if (displayCaptureControl) {
+        captureButton = createFloatingButton("📷", "Capture image / Bild erfassen", () => {
+            void captureStillImage();
+        });
+        captureButton.title = "Capture image / Bild erfassen";
+        controls.append(captureButton);
+    }
     container.appendChild(controls);
 
-    let stream: MediaStream | null = null;
+    const cleanup = () => {
+        if (cleanedUp) {
+            return;
+        }
+        cleanedUp = true;
+        cleanupOrientation?.();
+        cleanupOrientation = null;
+        headerRotateButton?.removeEventListener("click", rotatePreview);
+        if (stream) {
+            stream.getTracks().forEach((track) => track.stop());
+            stream = null;
+        }
+    };
 
     try {
         stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } }
         });
 
-        const video = document.createElement("video");
+        const videoTrack = stream.getVideoTracks()[0];
+        if (displayCaptureControl && videoTrack && typeof ImageCapture !== "undefined") {
+            imageCapture = new ImageCapture(videoTrack);
+        }
+
+        video = document.createElement("video");
         video.autoplay = true;
         video.muted = true;
         video.playsInline = true;
@@ -225,7 +368,7 @@ export async function startWebcam() {
         await video.play();
 
         const processFrame = async () => {
-            if (!video.videoWidth || !video.videoHeight) {
+            if (!video || !video.videoWidth || !video.videoHeight) {
                 requestAnimationFrame(processFrame);
                 return;
             }
@@ -235,43 +378,25 @@ export async function startWebcam() {
 
             context.save();
             context.clearRect(0, 0, canvas.width, canvas.height);
-            renderVideoFrame(context, canvas, video, effectiveRotation);
+            renderFrame(context, canvas, video, effectiveRotation);
             context.restore();
 
-            try {
-                const detections = await detect(context.getImageData(0, 0, canvas.width, canvas.height));
-                if (detections.length > 0) {
-                    drawDetectionsAndUpdateState(context, detections);
-                }
-            } catch (error) {
-                console.error("Error while processing detections", error);
-            }
+            await processDetectionsOnCanvas();
 
             requestAnimationFrame(processFrame);
         };
 
         processFrame();
 
-        const teardown = () => {
-            cleanupOrientation();
-            headerRotateButton?.removeEventListener("click", rotatePreview);
-            if (stream) {
-                stream.getTracks().forEach((track) => track.stop());
-                stream = null;
-            }
-        };
-
         window.addEventListener("pagehide", () => {
-            teardown();
+            cleanup();
         }, { once: true });
+
+        return cleanup;
     } catch (error) {
-        cleanupOrientation();
-        headerRotateButton?.removeEventListener("click", rotatePreview);
-        if (stream) {
-            stream.getTracks().forEach((track) => track.stop());
-            stream = null;
-        }
+        cleanup();
         console.error("Error accessing webcam:", error);
+        return cleanup;
     }
 }
 
@@ -293,6 +418,8 @@ const drawDetectionsAndUpdateState = (
 
     const thisFrameTrees: { [tagId: number]: TreeInstanceData & CardFacingData } = {};
     const thisFrameWood: { [tagId: number]: AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData } = {};
+    const currentWoodCards = stores.gameState.players[stores.currentWood];
+    let newCardRegistered = false;
 
     detections.forEach((detection) => {
         context.beginPath();
@@ -388,9 +515,10 @@ const drawDetectionsAndUpdateState = (
                 console.warn(`Animal tag ${animal.id} already assigned to another wood. Skipping duplicate scan.`);
                 return;
             }
+            const existingCard = stores.gameState.players[stores.currentWood][animal.id];
             if (
-                !(animal.id in stores.gameState.players[stores.currentWood]!) ||
-                bestMatch.coefficient > (stores.gameState.players[stores.currentWood][animal.id] as any).treeMatchCoefficient
+                !existingCard ||
+                bestMatch.coefficient > (existingCard as any).treeMatchCoefficient
             ) {
                 delete animal.facing;
                 stores.gameState.players[stores.currentWood][animal.id] = {
@@ -398,7 +526,16 @@ const drawDetectionsAndUpdateState = (
                     treeMatchCoefficient: bestMatch.coefficient,
                     treeId: bestMatch.tree.id
                 };
+                if (!existingCard) {
+                    newCardRegistered = true;
+                }
             }
+        }
+    });
+
+    Object.keys(thisFrameTrees).forEach((id) => {
+        if (!(id in currentWoodCards)) {
+            newCardRegistered = true;
         }
     });
 
@@ -410,4 +547,7 @@ const drawDetectionsAndUpdateState = (
     };
 
     computeAndRenderWoods(stores.gameState);
+    if (newCardRegistered) {
+        playScanSuccess();
+    }
 };

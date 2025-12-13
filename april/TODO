@@ -1,7 +1,12 @@
 # TODO
 
--   [ ] Single capture support
--   [ ] Add proper credits / license information
--   [ ] Add sound effects
+-   [x] Single capture support
+-   [x] Add proper credits / license information
 -   [ ] Add tests (optional)
 -   [ ] Multi-card verification (hare & toad)
+-   [ ] Manual card addition (search / dropdown?)
+-   [ ] Activate scanner only after button press
+-   [x] Add sound on successful card scan (only when not already in wood)
+-   [x] Improve mobile view
+    -   [x] L/R cards not visible on small screens
+    -   [x] Improve card layout
