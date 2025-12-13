@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
+const COMMIT_ID = import.meta.env.CF_PAGES_COMMIT_SHA || "dev";
+
 const apriltagLicense = `BSD 3-Clause License
 
 Copyright (c) 2020, The CONIX Research Center
@@ -58,6 +60,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`;
 			<p class="section-description">
 				This is a passion project created and maintained by <strong>kendlbat</strong> (<a href="https://kendlbat.dev" target="_blank" rel="noreferrer">kendlbat.dev</a>).
 			</p>
+			<p class="section-description">
+				Version: <code>{COMMIT_ID}</code>
 		</section>
 	</main>
 </Layout>
