@@ -47,7 +47,8 @@ export async function computeAndRenderWoods(state: GameState) {
         console.log("Computing wood for player:", player);
         console.log("Current cards:", cards);
 
-        const rawTrees = Object.values(cards).filter(card => card.type === CardType.Tree) as TreeInstanceData[];
+        const allTrees = Object.values(cards).filter(card => card.type === CardType.Tree) as TreeInstanceData[];
+        const rawTrees = allTrees.filter(tree => !tree.isShrub);
 
         const animals = Object.values(cards).filter(card => card.type === CardType.Animal) as AnimalInstanceData<AnimalPosition, AnimalIdentifier>[];
         const decoyTrees = Object.values(animals)
@@ -57,10 +58,19 @@ export async function computeAndRenderWoods(state: GameState) {
         const animalsVerticalSplit = animals.filter(animal => new Set([AnimalPosition.Left, AnimalPosition.Right]).has(animal.position));
         const animalsHorizontalSplit = animals.filter(animal => new Set([AnimalPosition.Above, AnimalPosition.Below]).has(animal.position));
 
-
         const treeScore = scoringTrees.reduce((sum, tree) => sum + tree.scoringFunction(scoringTrees, animals, tree.id), 0);
-        const animalsVerticalSplitScore = animalsVerticalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, scoringTrees, animals, animal.id), 0);
-        const animalsHorizontalSplitScore = animalsHorizontalSplit.reduce((sum, animal) => sum + animal.scoringFunction(animal.treeId, scoringTrees, animals, animal.id), 0);
+        const scoreableAnimals = (list: typeof animals) => list.reduce((sum, animal) => {
+            if (animal.treeId == null) {
+                return sum;
+            }
+            const tree = rawTrees.find(entry => entry.id === animal.treeId);
+            if (!tree || tree.isShrub) {
+                return sum;
+            }
+            return sum + animal.scoringFunction(animal.treeId, scoringTrees, animals, animal.id);
+        }, 0);
+        const animalsVerticalSplitScore = scoreableAnimals(animalsVerticalSplit);
+        const animalsHorizontalSplitScore = scoreableAnimals(animalsHorizontalSplit);
 
         const lindenCount = rawTrees.filter(tree => tree.species === TreeSpecies.Linden).length;
         if (lindenCount > crossWoodData.mostLindens.count) {
@@ -158,7 +168,9 @@ function drawWood(
 
     const pill = document.createElement("span");
     pill.className = "player-pill";
-    const treeCount = Object.values(cards).filter(card => card.type === CardType.Tree).length;
+    const treeCount = Object.values(cards)
+        .filter(card => card.type === CardType.Tree)
+        .filter(card => !(card as TreeInstanceData).isShrub).length;
     const animalCount = Object.values(cards).filter(card => card.type === CardType.Animal).length;
     pill.textContent = `${treeCount} tree${treeCount === 1 ? "" : "s"} • ${animalCount} animal${animalCount === 1 ? "" : "s"}`;
 
@@ -252,12 +264,18 @@ const createTreeTile = (player: string, group: TreeGroup) => {
 
     const tagBadge = document.createElement("span");
     tagBadge.className = "tree-tag";
-    tagBadge.textContent = `Tag #${group.treeTagId}`;
+    if (group.tree.isShrub) {
+        tagBadge.textContent = bilingualLabel("Shrub (no tag)", "Strauch (ohne Tag)");
+    } else {
+        tagBadge.textContent = `Tag #${group.treeTagId}`;
+    }
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "tree-remove-button";
-    removeBtn.textContent = "Remove tree / Baum entfernen";
+    removeBtn.textContent = group.tree.isShrub
+        ? "Remove shrub / Strauch entfernen"
+        : "Remove tree / Baum entfernen";
     removeBtn.addEventListener("click", () => removeCard(player, group.treeTagId));
 
     header.append(titleStack, tagBadge, removeBtn);
@@ -297,7 +315,7 @@ const createTreeCore = (tree: TreeInstanceData) => {
 
     const subtitle = document.createElement("span");
     subtitle.className = "tree-core-subtitle";
-    subtitle.textContent = bilingualLabel("Tree", "Baum");
+    subtitle.textContent = tree.isShrub ? bilingualLabel("Shrub", "Strauch") : bilingualLabel("Tree", "Baum");
 
     center.append(species, subtitle);
     return center;
@@ -500,7 +518,8 @@ const treeSpeciesGermanNames: Record<TreeSpecies, string> = {
     [TreeSpecies.Oak]: "Eiche",
     [TreeSpecies.Chestnut]: "Kastanie",
     [TreeSpecies.Linden]: "Linde",
-    [TreeSpecies.Fir]: "Tanne"
+    [TreeSpecies.Fir]: "Tanne",
+    [TreeSpecies.Shrub]: "Strauch"
 };
 
 const formatTreeSpeciesLabel = (species?: TreeSpecies) => {

@@ -3,6 +3,7 @@ import { AnimalBaseClass } from "./base";
 
 export class Lynx<P extends AnimalPosition.Left | AnimalPosition.Right> extends AnimalBaseClass<P, AnimalIdentifier.Lynx> {
     identifier = AnimalIdentifier.Lynx as AnimalIdentifier.Lynx;
+    germanName = "Luchs";
     species = new Set([AnimalSpecies.Mammal]);
 
     scoringFunction = (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number => {

@@ -1,6 +1,6 @@
 import { startWebcam } from "./webcam";
 
-import { downloadGame, uploadGame } from "./saveload";
+import { deserializeGame, downloadGame, uploadGame } from "./saveload";
 import { stores } from "./stores";
 import { computeAndRenderWoods } from "./scoring";
 
@@ -119,8 +119,8 @@ const hasScannedCards = () =>
 
 window.addEventListener("beforeunload", (event) => {
     if (hasScannedCards()) {
-        event.returnValue = unsavedReloadWarning;
-        return unsavedReloadWarning;
+        //event.returnValue = unsavedReloadWarning;
+        //return unsavedReloadWarning;
     }
 });
 
@@ -181,6 +181,14 @@ function initializeWoodManager() {
         resetScannerState();
         postWoodUpdate();
     });
+
+
+    (async () => {
+        stores.gameState = await deserializeGame(
+            await fetch("/sample1.json").then(res => res.text())
+        );
+        stores.currentWood = stores.gameState ? Object.keys(stores.gameState.players)[0] : "Wood 1";
+    })();
 
     void computeAndRenderWoods(stores.gameState);
 }

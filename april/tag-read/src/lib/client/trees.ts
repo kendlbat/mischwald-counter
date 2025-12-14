@@ -2,7 +2,7 @@ import { CardType, TreeSpecies, AnimalPosition, AnimalIdentifier } from "./enums
 
 abstract class TreeBaseClass implements TreeBaseData, TreeInstanceData {
     type = CardType.Tree as CardType.Tree;
-    abstract species: TreeSpecies;
+    abstract species?: TreeSpecies;
     abstract scoringFunction(trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number;
     abstract germanName: string;
 
@@ -14,12 +14,12 @@ abstract class TreeBaseClass implements TreeBaseData, TreeInstanceData {
 
 // Special tree for scoring the Violet Carpenter Bee (Holzbiene)
 export class TheGreatDecoyTree extends TreeBaseClass {
-    constructor(species: TreeSpecies, id: number) {
+    constructor(species: TreeSpecies | undefined, id: number) {
         super(id);
         this.species = species;
     }
 
-    species: TreeSpecies;
+    species?: TreeSpecies;
     germanName = "<Platzhalterbaum>";
 
     scoringFunction = () => {

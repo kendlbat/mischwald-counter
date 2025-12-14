@@ -7,6 +7,7 @@ export abstract class AnimalBaseClass<P extends AnimalPosition, I extends Animal
     abstract scoringFunction(treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number): number;
     abstract identifier: I;
     abstract germanName: string;
+    maxAnimalsPerTreeSide = 1;
 
     position: P;
     id: number;

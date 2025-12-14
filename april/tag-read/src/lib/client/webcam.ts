@@ -1,6 +1,6 @@
 import { detect } from "./apriltag";
 import { resolveTag } from "./cards";
-import { AnimalIdentifier, AnimalPosition, CardType } from "./enums";
+import { AnimalIdentifier, AnimalPosition, CardType, TreeSpecies } from "./enums";
 import { computeAndRenderWoods } from "./scoring";
 import { stores } from "./stores";
 
@@ -18,6 +18,13 @@ type OrientationState = {
 type FrameSource = HTMLVideoElement | ImageBitmap;
 const ROTATION_STEP = 90;
 const ROTATION_STORAGE_KEY = "mischwald:webcamRotation";
+const SHRUB_LABEL_GERMAN = "Strauch";
+const SHRUB_PAIR_DISTANCE_RATIO = 0.18;
+const SHRUB_PAIR_DISTANCE_MIN = 120;
+const DISTANCE_INFLUENCE = 0.35;
+const SHRUB_TAG_OFFSET = 5000;
+let shrubSequence = 0;
+type PlayerCards = GameState["players"][string];
 
 const doesPreferTouchInput = () => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -482,56 +489,56 @@ const drawDetectionsAndUpdateState = (
         thisFrameWood[detection.id] = { ...animalCard, facing: { center, facingAngle } };
     });
 
+    const frameTrees = Object.values(thisFrameTrees);
+    const animalsNeedingShrubs: (AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData)[] = [];
+
     Object.values(thisFrameWood).forEach((animal) => {
-        let bestMatch: { tree: TreeInstanceData & CardFacingData; coefficient: number } | null = null;
-        for (const tree of Object.values(thisFrameTrees)) {
-            const dx = tree.facing!.center.x - animal.facing!.center.x;
-            const dy = tree.facing!.center.y - animal.facing!.center.y;
-            let distance = Math.sqrt(dx * dx + dy * dy);
-            distance = distance * (100 / ((Math.abs(tree.facing!.center.x - tree.facing!.center.y) + Math.abs(tree.facing!.center.x - tree.facing!.center.y)) / 2));
-            const angleToTree = Math.atan2(dy, dx);
-            const angleDiff = Math.abs(((animal.facing!.facingAngle - angleToTree + Math.PI) % (2 * Math.PI)) - Math.PI);
-
-            console.log("Animal", animal.id, "to Tree", tree.id, "-> Distance:", distance.toFixed(2), "AngleDiff:", angleDiff.toFixed(2));
-
-            if (angleDiff > Math.PI / 2) {
-                continue;
-            }
-            if ((animal.position === AnimalPosition.Left && dx < 0) || (animal.position === AnimalPosition.Right && dx > 0)) {
-                continue;
-            }
-            if ((animal.position === AnimalPosition.Above && dy < 0) || (animal.position === AnimalPosition.Below && dy > 0)) {
-                continue;
-            }
-
-            const coefficient = (1 / (distance + 1)) * (Math.max(0, Math.PI - angleDiff) / Math.PI);
-            if (!bestMatch || coefficient > bestMatch.coefficient) {
-                bestMatch = { tree, coefficient };
-            }
-        }
-
-        if (bestMatch != null) {
+        const bestMatch = findBestTreeMatch(animal, frameTrees, currentWoodCards);
+        if (!bestMatch) {
             if (isAnimalTrackedElsewhere(animal.id, stores.currentWood)) {
                 console.warn(`Animal tag ${animal.id} already assigned to another wood. Skipping duplicate scan.`);
                 return;
             }
-            const existingCard = stores.gameState.players[stores.currentWood][animal.id];
-            if (
-                !existingCard ||
-                bestMatch.coefficient > (existingCard as any).treeMatchCoefficient
-            ) {
-                delete animal.facing;
-                stores.gameState.players[stores.currentWood][animal.id] = {
-                    ...animal,
-                    treeMatchCoefficient: bestMatch.coefficient,
-                    treeId: bestMatch.tree.id
-                };
-                if (!existingCard) {
-                    newCardRegistered = true;
-                }
+            const existingCard = currentWoodCards[animal.id];
+            if (!existingCard) {
+                animalsNeedingShrubs.push(animal);
+            }
+            return;
+        }
+
+        if (isAnimalTrackedElsewhere(animal.id, stores.currentWood)) {
+            console.warn(`Animal tag ${animal.id} already assigned to another wood. Skipping duplicate scan.`);
+            return;
+        }
+
+        const existingCard = currentWoodCards[animal.id] as (AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient?: number }) | undefined;
+        if (
+            !existingCard ||
+            existingCard.treeId !== bestMatch.tree.id ||
+            bestMatch.coefficient > (existingCard as any).treeMatchCoefficient
+        ) {
+            if (bestMatch.replaceTagId != null && bestMatch.replaceTagId !== animal.id) {
+                delete currentWoodCards[bestMatch.replaceTagId];
+                newCardRegistered = true;
+            }
+            delete animal.facing;
+            stores.gameState.players[stores.currentWood][animal.id] = {
+                ...animal,
+                treeMatchCoefficient: bestMatch.coefficient,
+                treeId: bestMatch.tree.id
+            };
+            if (!existingCard) {
+                newCardRegistered = true;
             }
         }
     });
+
+    if (animalsNeedingShrubs.length > 0) {
+        const created = createShrubsForAnimals(animalsNeedingShrubs, context.canvas, currentWoodCards);
+        if (created > 0) {
+            newCardRegistered = true;
+        }
+    }
 
     Object.keys(thisFrameTrees).forEach((id) => {
         if (!(id in currentWoodCards)) {
@@ -550,4 +557,220 @@ const drawDetectionsAndUpdateState = (
     if (newCardRegistered) {
         playScanSuccess();
     }
+};
+
+const OPPOSITE_POSITIONS: Record<AnimalPosition, AnimalPosition | null> = {
+    [AnimalPosition.Left]: AnimalPosition.Right,
+    [AnimalPosition.Right]: AnimalPosition.Left,
+    [AnimalPosition.Above]: AnimalPosition.Below,
+    [AnimalPosition.Below]: AnimalPosition.Above
+};
+
+const getNextShrubTagId = () => -(SHRUB_TAG_OFFSET + shrubSequence++);
+
+const createShrubCard = (): TreeInstanceData => ({
+    type: CardType.Tree as CardType.Tree,
+    id: getNextShrubTagId(),
+    species: TreeSpecies.Shrub,
+    germanName: SHRUB_LABEL_GERMAN,
+    scoringFunction: () => 0,
+    isShrub: true
+});
+
+const getDistanceBetweenPoints = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+};
+
+const getShrubPairThreshold = (canvas: HTMLCanvasElement) => {
+    const longestSide = Math.max(canvas.width, canvas.height);
+    if (!Number.isFinite(longestSide) || longestSide === 0) {
+        return SHRUB_PAIR_DISTANCE_MIN;
+    }
+    return Math.max(SHRUB_PAIR_DISTANCE_MIN, longestSide * SHRUB_PAIR_DISTANCE_RATIO);
+};
+
+const createShrubsForAnimals = (
+    animals: (AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData)[],
+    canvas: HTMLCanvasElement,
+    playerCards: PlayerCards
+) => {
+    const threshold = getShrubPairThreshold(canvas);
+    const groups = groupAnimalsForShrubs(animals, threshold);
+    let created = 0;
+
+    groups.forEach((group) => {
+        if (group.length === 0) {
+            return;
+        }
+        const shrub = createShrubCard();
+        playerCards[shrub.id] = shrub;
+        created++;
+
+        group.forEach((animal) => {
+            const cloned = { ...animal };
+            delete cloned.facing;
+            playerCards[animal.id] = {
+                ...cloned,
+                treeId: shrub.id,
+                treeMatchCoefficient: 0
+            };
+            created++;
+        });
+    });
+
+    return created;
+};
+
+const groupAnimalsForShrubs = (
+    animals: (AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData)[],
+    threshold: number
+) => {
+    const used = new Set<number>();
+    const groups: (AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData)[][] = [];
+
+    for (let i = 0; i < animals.length; i++) {
+        if (used.has(i)) {
+            continue;
+        }
+        used.add(i);
+        const primary = animals[i];
+        const counterpartPosition = OPPOSITE_POSITIONS[primary.position];
+        if (!counterpartPosition || !primary.facing?.center) {
+            groups.push([primary]);
+            continue;
+        }
+
+        let bestMatchIndex: number | null = null;
+        let bestDistance = Number.POSITIVE_INFINITY;
+
+        for (let j = i + 1; j < animals.length; j++) {
+            if (used.has(j)) {
+                continue;
+            }
+            const candidate = animals[j];
+            if (candidate.position !== counterpartPosition || !candidate.facing?.center) {
+                continue;
+            }
+            const distance = getDistanceBetweenPoints(primary.facing.center, candidate.facing.center);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestMatchIndex = j;
+            }
+        }
+
+        if (bestMatchIndex != null && bestDistance <= threshold) {
+            used.add(bestMatchIndex);
+            groups.push([primary, animals[bestMatchIndex]]);
+        } else {
+            groups.push([primary]);
+        }
+    }
+
+    return groups;
+};
+
+type TreeSideOccupant = {
+    tagId: number;
+    card: AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient?: number };
+    coefficient: number;
+};
+
+type TreeMatchResult = {
+    tree: TreeInstanceData & CardFacingData;
+    coefficient: number;
+    replaceTagId?: number;
+};
+
+type PlacementEvaluation = { allowed: boolean; replaceTagId?: number };
+
+const getTreeSideOccupants = (
+    playerCards: PlayerCards,
+    treeId: number,
+    animal: AnimalBaseData<AnimalPosition, AnimalIdentifier>
+): TreeSideOccupant[] => {
+    return Object.entries(playerCards)
+        .filter(([, card]) => card.type === CardType.Animal)
+        .map(([tagId, card]) => {
+            const typed = card as AnimalInstanceData<AnimalPosition, AnimalIdentifier> & { treeMatchCoefficient?: number };
+            return { tagId: Number(tagId), card: typed, coefficient: typed.treeMatchCoefficient ?? 0 };
+        })
+        .filter(entry =>
+            entry.card.treeId === treeId &&
+            entry.card.position === animal.position &&
+            entry.card.identifier === animal.identifier &&
+            entry.card.id !== animal.id
+        );
+};
+
+const evaluatePlacementCapacity = (
+    playerCards: PlayerCards,
+    treeId: number,
+    animal: AnimalBaseData<AnimalPosition, AnimalIdentifier>,
+    candidateCoefficient: number
+): PlacementEvaluation => {
+    const limit = Math.max(1, animal.maxAnimalsPerTreeSide ?? 1);
+    if (limit >= 9999) {
+        return { allowed: true };
+    }
+    const occupants = getTreeSideOccupants(playerCards, treeId, animal);
+    if (occupants.length < limit) {
+        return { allowed: true };
+    }
+    const weakest = occupants.reduce<TreeSideOccupant | null>((current, entry) => {
+        if (!current || entry.coefficient < current.coefficient) {
+            return entry;
+        }
+        return current;
+    }, null);
+    if (weakest && candidateCoefficient > weakest.coefficient) {
+        return { allowed: true, replaceTagId: weakest.tagId };
+    }
+    return { allowed: false };
+};
+
+const findBestTreeMatch = (
+    animal: AnimalBaseData<AnimalPosition, AnimalIdentifier> & CardFacingData,
+    trees: (TreeInstanceData & CardFacingData)[],
+    playerCards: PlayerCards
+) => {
+    if (!animal.facing?.center) {
+        return null;
+    }
+
+    let bestMatch: TreeMatchResult | null = null;
+
+    for (const tree of trees) {
+        if (!tree.facing?.center) {
+            continue;
+        }
+
+        const dx = tree.facing.center.x - animal.facing.center.x;
+        const dy = tree.facing.center.y - animal.facing.center.y;
+        const distance = getDistanceBetweenPoints(tree.facing.center, animal.facing.center);
+        const angleToTree = Math.atan2(dy, dx);
+        const angleDiff = Math.abs(((animal.facing.facingAngle - angleToTree + Math.PI) % (2 * Math.PI)) - Math.PI);
+
+        if (angleDiff > Math.PI / 2) {
+            continue;
+        }
+        if ((animal.position === AnimalPosition.Left && dx < 0) || (animal.position === AnimalPosition.Right && dx > 0)) {
+            continue;
+        }
+        if ((animal.position === AnimalPosition.Above && dy < 0) || (animal.position === AnimalPosition.Below && dy > 0)) {
+            continue;
+        }
+
+        const normalizedDistance = distance * DISTANCE_INFLUENCE;
+        const coefficient = (1 / (normalizedDistance + 1)) * (Math.max(0, Math.PI - angleDiff) / Math.PI);
+        const capacity = evaluatePlacementCapacity(playerCards, tree.id, animal, coefficient);
+        if (!capacity.allowed) {
+            continue;
+        }
+        const candidate: TreeMatchResult = { tree, coefficient, replaceTagId: capacity.replaceTagId };
+        if (!bestMatch || coefficient > bestMatch.coefficient) {
+            bestMatch = candidate;
+        }
+    }
+
+    return bestMatch;
 };

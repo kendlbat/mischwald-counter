@@ -72,7 +72,8 @@ export enum TreeSpecies {
     Oak = "oak", // Eiche
     Chestnut = "chestnut", // Kastanie
     Linden = "linden", // Linde
-    Fir = "fir" // Tanne
+    Fir = "fir", // Tanne
+    Shrub = "shrub"
 }
 
 export enum CardType {

@@ -2,6 +2,6 @@ export const stores: {
     currentWood: string;
     gameState: GameState;
 } = {
-    currentWood: "Player1",
-    gameState: { players: { "Player1": {} }, caveScores: { "Player1": 0 } }
+    currentWood: "Wood 1",
+    gameState: { players: { "Wood 1": {} }, caveScores: { "Wood 1": 0 } }
 };

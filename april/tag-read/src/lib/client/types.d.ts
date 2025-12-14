@@ -3,12 +3,14 @@ interface HasId {
 }
 
 interface TreeBaseData extends PlayingCard<CardType.Tree> {
-    species: TreeSpecies;
+    species?: TreeSpecies;
     scoringFunction: (trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
     germanName: string;
 }
 
-interface TreeInstanceData extends TreeBaseData, HasId { }
+interface TreeInstanceData extends TreeBaseData, HasId {
+    isShrub?: boolean;
+}
 
 interface PlayingCard<T extends CardType> {
     type: T;
@@ -27,10 +29,11 @@ interface AnimalBaseData<P extends AnimalPosition, I extends AnimalIdentifier> e
     treeSpecies: TreeSpecies;
     scoringFunction: (treeId: number, trees: TreeInstanceData[], animals: AnimalInstanceData<AnimalPosition, AnimalIdentifier>[], id: number) => number;
     germanName: string;
+    maxAnimalsPerTreeSide: number;
 }
 
 interface AnimalInstanceData<P extends AnimalPosition, I extends AnimalIdentifier> extends AnimalBaseData<P, I> {
-    treeId: number;
+    treeId?: number;
 }
 
 interface GameState {
