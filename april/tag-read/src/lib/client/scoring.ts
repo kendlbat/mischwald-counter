@@ -2,6 +2,7 @@ import type { resolveTag } from "./cards";
 import { CardType, AnimalPosition, AnimalIdentifier, TreeSpecies } from "./enums";
 import { stores } from "./stores";
 import { TheGreatDecoyTree } from "./trees";
+import { scheduleGameStateSave } from "./persistence";
 
 type PlayerScoreData = {
     treeScore: number;
@@ -544,5 +545,6 @@ const removeCard = (player: string, tagId: number) => {
     if (tagId in playerCards) {
         delete playerCards[tagId];
         void computeAndRenderWoods(stores.gameState);
+        scheduleGameStateSave();
     }
 };

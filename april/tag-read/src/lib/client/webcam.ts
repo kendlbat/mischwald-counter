@@ -3,6 +3,7 @@ import { resolveTag } from "./cards";
 import { AnimalIdentifier, AnimalPosition, CardType, TreeSpecies } from "./enums";
 import { computeAndRenderWoods } from "./scoring";
 import { stores } from "./stores";
+import { scheduleGameStateSave } from "./persistence";
 
 type CardFacingData = { facing?: { center: { x: number; y: number }, facingAngle: number } };
 type ApriltagDetectionResult = {
@@ -27,26 +28,24 @@ let shrubSequence = 0;
 type PlayerCards = GameState["players"][string];
 
 const doesPreferTouchInput = () => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (typeof window === "undefined") {
         return false;
+    }
+    const hasTouchPoints = typeof navigator !== "undefined" && Number(navigator.maxTouchPoints) > 0;
+    if (typeof window.matchMedia !== "function") {
+        return hasTouchPoints;
     }
     const hoverNone = window.matchMedia("(hover: none)").matches;
     const pointerCoarse = window.matchMedia("(pointer: coarse)").matches;
-    return hoverNone || pointerCoarse;
+    return hoverNone || pointerCoarse || hasTouchPoints;
 };
 
-const hasHighQualityStillCaptureSupport = () => {
-    if (typeof window === "undefined" || typeof ImageCapture === "undefined") {
+const shouldOfferStillCaptureControl = () => {
+    if (typeof window === "undefined") {
         return false;
     }
-    const supportedConstraints = navigator.mediaDevices?.getSupportedConstraints?.();
-    if (!supportedConstraints) {
-        return false;
-    }
-    return Boolean(supportedConstraints.width || supportedConstraints.height || supportedConstraints.aspectRatio);
+    return doesPreferTouchInput() || typeof ImageCapture !== "undefined";
 };
-
-const shouldDisplayStillCaptureControl = () => doesPreferTouchInput() && hasHighQualityStillCaptureSupport();
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -280,7 +279,7 @@ export async function startWebcam(): Promise<() => void> {
     headerRotateButton?.addEventListener("click", rotatePreview);
 
     const controls = createControlsOverlay(rotatePreview);
-    const displayCaptureControl = shouldDisplayStillCaptureControl();
+    const captureControlEnabled = shouldOfferStillCaptureControl();
     let captureButton: HTMLButtonElement | null = null;
     let captureInFlight = false;
     let stream: MediaStream | null = null;
@@ -332,7 +331,7 @@ export async function startWebcam(): Promise<() => void> {
         }
     };
 
-    if (displayCaptureControl) {
+    if (captureControlEnabled) {
         captureButton = createFloatingButton("📷", "Capture image / Bild erfassen", () => {
             void captureStillImage();
         });
@@ -361,7 +360,7 @@ export async function startWebcam(): Promise<() => void> {
         });
 
         const videoTrack = stream.getVideoTracks()[0];
-        if (displayCaptureControl && videoTrack && typeof ImageCapture !== "undefined") {
+        if (captureControlEnabled && videoTrack && typeof ImageCapture !== "undefined") {
             imageCapture = new ImageCapture(videoTrack);
         }
 
@@ -527,7 +526,7 @@ const drawDetectionsAndUpdateState = (
                 treeMatchCoefficient: bestMatch.coefficient,
                 treeId: bestMatch.tree.id
             };
-            if (!existingCard) {
+            if (!existingCard || existingCard.treeId !== bestMatch.tree.id) {
                 newCardRegistered = true;
             }
         }
@@ -555,6 +554,7 @@ const drawDetectionsAndUpdateState = (
 
     computeAndRenderWoods(stores.gameState);
     if (newCardRegistered) {
+        scheduleGameStateSave();
         playScanSuccess();
     }
 };

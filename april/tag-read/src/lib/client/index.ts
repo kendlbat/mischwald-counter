@@ -3,6 +3,7 @@ import { startWebcam } from "./webcam";
 import { deserializeGame, downloadGame, uploadGame } from "./saveload";
 import { stores } from "./stores";
 import { computeAndRenderWoods } from "./scoring";
+import { loadGameStateFromStorage, saveGameStateToStorage, scheduleGameStateSave, clearSavedGameState, loadStoredCurrentWood } from "./persistence";
 
 const MIN_WOODS = 2;
 const MAX_WOODS = 5;
@@ -15,6 +16,8 @@ const addWoodButton = document.querySelector<HTMLButtonElement>("#add-wood-butto
 const removeWoodButton = document.querySelector<HTMLButtonElement>("#remove-wood-button");
 const caveScoreContainer = document.querySelector<HTMLDivElement>("#cave-scores");
 const cameraContainer = document.querySelector<HTMLDivElement>("#camera-container");
+const resetGameButton = document.querySelector<HTMLButtonElement>("#reset-game");
+const restartWebcamButton = document.querySelector<HTMLButtonElement>("#restart-webcam");
 const startScanButton = document.createElement("button");
 startScanButton.type = "button";
 startScanButton.className = "primary-button";
@@ -103,6 +106,7 @@ document.querySelector("#upload-game")!.addEventListener("click", async () => {
         ensureWoodBounds();
         refreshWoodControls();
         void computeAndRenderWoods(stores.gameState);
+        void saveGameStateToStorage(stores.gameState);
     } else {
         alert("Game state upload canceled or failed.");
     }
@@ -112,16 +116,23 @@ document.querySelector("#download-game")!.addEventListener("click", async () => 
     await downloadGame(stores.gameState);
 });
 
-const unsavedReloadWarning = "You have unsaved changes. Are you sure you want to reload?";
-
-const hasScannedCards = () =>
-    Object.values(stores.gameState.players).some((cards) => Object.keys(cards).length > 0);
-
-window.addEventListener("beforeunload", (event) => {
-    if (hasScannedCards()) {
-        //event.returnValue = unsavedReloadWarning;
-        //return unsavedReloadWarning;
+resetGameButton?.addEventListener("click", () => {
+    const confirmed = confirm("Reset all woods, scores, and scanned cards?");
+    if (!confirmed) {
+        return;
     }
+    stores.gameState = { players: {}, caveScores: {} };
+    stores.currentWood = "Wood 1";
+    clearSavedGameState();
+    resetScannerState();
+    ensureWoodBounds();
+    postWoodUpdate();
+    void saveGameStateToStorage(stores.gameState);
+});
+
+restartWebcamButton?.addEventListener("click", () => {
+    stopScanner();
+    void startScanning();
 });
 
 function initializeWoodManager() {
@@ -158,6 +169,7 @@ function initializeWoodManager() {
         stores.currentWood = name;
         resetScannerState();
         postWoodUpdate();
+        scheduleGameStateSave();
     });
 
     removeWoodButton?.addEventListener("click", () => {
@@ -180,17 +192,33 @@ function initializeWoodManager() {
         stores.currentWood = remaining[0];
         resetScannerState();
         postWoodUpdate();
+        scheduleGameStateSave();
     });
 
 
     (async () => {
-        stores.gameState = await deserializeGame(
-            await fetch("/sample1.json").then(res => res.text())
-        );
-        stores.currentWood = stores.gameState ? Object.keys(stores.gameState.players)[0] : "Wood 1";
+        const restored = await loadGameStateFromStorage();
+        if (restored) {
+            stores.gameState = restored;
+            const storedCurrentWood = loadStoredCurrentWood();
+            if (storedCurrentWood && storedCurrentWood in stores.gameState.players) {
+                stores.currentWood = storedCurrentWood;
+            } else {
+                stores.currentWood = Object.keys(restored.players)[0] || "Wood 1";
+            }
+        } else {
+            try {
+                const sample = await fetch("/sample1.json").then(res => res.text());
+                stores.gameState = await deserializeGame(sample);
+                stores.currentWood = Object.keys(stores.gameState.players)[0] || "Wood 1";
+                void saveGameStateToStorage(stores.gameState);
+            } catch (error) {
+                console.warn("Failed to load starter game state", error);
+            }
+        }
+        ensureWoodBounds();
+        postWoodUpdate();
     })();
-
-    void computeAndRenderWoods(stores.gameState);
 }
 
 function getWoodNames() {
@@ -247,6 +275,7 @@ function setCurrentWood(name: string) {
     resetScannerState();
     refreshWoodControls();
     void computeAndRenderWoods(stores.gameState);
+    scheduleGameStateSave();
 }
 
 function renameWood(newName: string) {
@@ -265,6 +294,7 @@ function renameWood(newName: string) {
     stores.currentWood = newName;
     resetScannerState();
     postWoodUpdate();
+    scheduleGameStateSave();
 }
 
 function generateWoodName() {
@@ -330,6 +360,7 @@ function renderCaveScores() {
             input.value = value.toString();
             stores.gameState.caveScores[name] = value;
             void computeAndRenderWoods(stores.gameState);
+            scheduleGameStateSave();
         });
 
         gridCell.append(label, input);
