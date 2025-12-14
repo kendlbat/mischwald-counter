@@ -395,7 +395,16 @@ const createAnimalChip = (player: string, entry: AnimalSlotEntry, slot?: SlotKey
     removeBtn.addEventListener("click", () => removeCard(player, entry.tagId));
 
     actions.append(removeBtn);
-    chip.append(topRow, meta, actions);
+
+    const contentColumn = document.createElement("div");
+    contentColumn.className = "animal-chip-content";
+    contentColumn.append(topRow, meta);
+
+    const chipRow = document.createElement("div");
+    chipRow.className = "animal-chip-row";
+    chipRow.append(contentColumn, actions);
+
+    chip.append(chipRow);
     return chip;
 };
 
